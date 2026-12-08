@@ -1,0 +1,129 @@
+---
+import { SITE } from '../config';
+import { premium, budget, regionsWithPlans } from '../data';
+import { REGION_LABEL } from '../lib/format';
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="cols">
+      <div class="about">
+        <a href="/" class="f-brand"><Logo /> <strong>VPSTJ.COM</strong></a>
+        <p class="muted small">
+          VPSTJ（VPS推荐）专注整理 CN2 GIA 等高端线路 VPS 与高性价比 VPS 的套餐、价格与优惠信息，帮助你少踩坑、选对 VPS。
+        </p>
+        <p class="muted small">数据整理于 {SITE.dataUpdated}，价格与库存以商家官网为准。</p>
+      </div>
+      <div>
+        <h2 class="f-title">CN2 高端 VPS</h2>
+        <ul>
+          {premium.map((p) => <li><a href={`/vps/${p.slug}/`}>{p.short}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="f-title">普通线路 VPS</h2>
+        <ul>
+          {budget.map((p) => <li><a href={`/vps/${p.slug}/`}>{p.short}</a></li>)}
+        </ul>
+        <h2 class="f-title">按地区</h2>
+        <ul class="inline">
+          {regionsWithPlans.map((r) => <li><a href={`/region/${r}/`}>{REGION_LABEL[r]}VPS</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="f-title">导航</h2>
+        <ul>
+          <li><a href="/cn2-gia/">CN2 GIA VPS 推荐</a></li>
+          <li><a href="/cheap/">便宜 VPS 推荐</a></li>
+          <li><a href="/plans/">全部套餐对比</a></li>
+          <li><a href="/guide/">VPS 选购指南</a></li>
+          <li><a href="/about/">关于与免责声明</a></li>
+          <li><a href={SITE.github} rel="noopener" target="_blank">GitHub 开源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">
+      <p class="small muted">
+        © {year} VPSTJ.COM · 本站包含推广（AFF）链接，通过链接购买不会增加你的费用，但本站可能获得佣金，用于维持网站运营。
+      </p>
+      <p class="small muted"><a href="/sitemap-index.xml">网站地图</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 40px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 44px 0 20px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 28px;
+  }
+  .f-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .f-brand:hover {
+    text-decoration: none;
+    color: var(--text);
+  }
+  .f-title {
+    font-size: 0.9rem;
+    margin: 0 0 10px;
+    color: var(--text);
+  }
+  .f-title + ul + .f-title,
+  ul + .f-title {
+    margin-top: 18px;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  li {
+    margin: 4px 0;
+  }
+  ul.inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  li a {
+    color: var(--text-2);
+  }
+  li a:hover {
+    color: var(--brand);
+  }
+  .bottom {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .bottom p {
+    margin: 0;
+  }
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

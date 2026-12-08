@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import Faq from '../../components/Faq.astro';
+import { allPlans, budget, sortByMonthly } from '../../data';
+import type { FaqItem } from '../../data/types';
+import { monthly, bestPrice } from '../../lib/format';
+import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
+import { SITE } from '../../config';
+
+const path = '/cheap/';
+const year = SITE.dataUpdated.slice(0, 4);
+const budgetRows = allPlans
+  .filter((p) => p.provider.tier === 'budget')
+  .sort(sortByMonthly)
+  .map((plan) => ({ plan, provider: plan.provider }));
+// 高端商家中月均 5 美元以内的入门款
+const cheapPremium = allPlans
+  .filter((p) => p.provider.tier === 'premium' && monthly(bestPrice(p)) <= 5)
+  .sort(sortByMonthly)
+  .map((plan) => ({ plan, provider: plan.provider }));
+
+const title = `便宜VPS推荐 ${year}：年付10美元起高性价比VPS（RackNerd / CloudCone） | VPSTJ.COM`;
+const description = `${year} 年便宜 VPS 推荐：RackNerd、CloudCone 年付特价套餐汇总，1G 内存年付十几美元起，支持支付宝；另附高端商家的低价入门款，适合学习 Linux、建站与开发测试。`;
+const crumbs = [
+  { name: '首页', href: '/' },
+  { name: '便宜 VPS 推荐', href: path },
+];
+const faq: FaqItem[] = [
+  {
+    q: '最便宜的 VPS 多少钱一年？',
+    a: '<p>RackNerd、CloudCone 等商家的年付特价套餐，1 核 1G 内存大约每年 10–20 美元，折合每月一美元多，是入门首选。具体价格见上方表格。</p>',
+  },
+  {
+    q: '便宜 VPS 速度怎么样？',
+    a: '<p>普通线路 VPS 白天速度不错，晚高峰到国内可能变慢或丢包。用于学习、开发测试、外贸站、海外业务完全够用；如果要服务国内访客，建议选择 <a href="/cn2-gia/">CN2 GIA 线路</a>。</p>',
+  },
+  {
+    q: 'RackNerd 和 CloudCone 怎么选？',
+    a: '<p>RackNerd 机房多（洛杉矶、圣何塞、西雅图、纽约等），年付特价套餐种类丰富；CloudCone 只有洛杉矶机房，支持按小时计费、面板功能完善。两者都支持支付宝。</p>',
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  keywords="便宜VPS,便宜VPS推荐,年付VPS,高性价比VPS,RackNerd,CloudCone,10美元VPS,美国便宜VPS"
+  jsonLd={[
+    webPage({ path, name: title, description, type: 'CollectionPage' }),
+    breadcrumb(crumbs),
+    itemList('便宜 VPS 商家推荐', budget.map((p) => ({ name: p.name, url: `/vps/${p.slug}/` }))),
+    faqPage(faq),
+  ]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <h1>便宜 VPS 推荐（{year}）</h1>
+      <p class="lead">
+        预算有限也能有自己的服务器。这里整理了普通线路商家的年付特价套餐，1G 内存一年十几美元起，适合学习 Linux、搭建博客、开发测试和海外业务。
+      </p>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="section-tight">
+      <h2>高性价比商家</h2>
+      <div class="grid grid-2">
+        {budget.map((p, i) => <ProviderCard provider={p} rank={i + 1} />)}
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="section-head">
+        <div>
+          <h2>便宜 VPS 套餐价格表</h2>
+          <p>按折合月价从低到高排序，“限量”标签为促销套餐，售完即止</p>
+        </div>
+      </div>
+      <PlanTable rows={budgetRows} showProvider caption="便宜 VPS 套餐" />
+    </section>
+
+    {
+      cheapPremium.length > 0 && (
+        <section class="section-tight">
+          <div class="section-head">
+            <div>
+              <h2>月均 $5 以内的优化线路套餐</h2>
+              <p>想要更好的回国线路又不想多花钱？这些高端商家的入门款值得一看</p>
+            </div>
+          </div>
+          <PlanTable rows={cheapPremium} showProvider caption="低价优化线路套餐" />
+        </section>
+      )
+    }
+
+    <section class="section-tight narrow">
+      <Faq items={faq} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .narrow {
+    max-width: 860px;
+  }
+</style>

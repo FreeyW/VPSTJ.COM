@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Workers 项目名
+  "name": "vpstj",
+  "compatibility_date": "2026-12-01",
+  // 纯静态站点：只部署 Astro 构建出的 dist 目录（Workers Static Assets），无需 Worker 脚本
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // 绑定自定义域名（需先把 vpstj.com 托管到同一个 Cloudflare 账号），取消注释即可：
+  // ,"routes": [
+  //   { "pattern": "vpstj.com", "custom_domain": true },
+  //   { "pattern": "www.vpstj.com", "custom_domain": true }
+  // ]
+}

@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import Faq from '../../components/Faq.astro';
+import { allPlans, premium, sortByMonthly } from '../../data';
+import type { FaqItem } from '../../data/types';
+import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
+import { SITE } from '../../config';
+
+const path = '/cn2-gia/';
+const year = SITE.dataUpdated.slice(0, 4);
+const title = `CN2 GIA VPS推荐 ${year}：三网优化、CMIN2、9929 高端线路VPS对比 | VPSTJ.COM`;
+const description = `${year} 年 CN2 GIA VPS 推荐：对比搬瓦工、DMIT、LightLayer、VMISS、Gomami 等商家的 CN2 GIA / CMIN2 / 9929 精品线路套餐，香港、日本、美国机房价格与配置一览，适合建站和对速度要求高的用户。`;
+const crumbs = [
+  { name: '首页', href: '/' },
+  { name: 'CN2 GIA VPS 推荐', href: path },
+];
+const premiumRoutes = ['CN2 GIA', 'CMIN2', '9929'];
+const rows = allPlans
+  .filter((p) => p.routes.some((r) => premiumRoutes.includes(r)))
+  .sort(sortByMonthly)
+  .map((plan) => ({ plan, provider: plan.provider }));
+
+const faq: FaqItem[] = [
+  {
+    q: 'CN2 GIA VPS 哪家好？',
+    a: '<p>老牌稳定首选 <a href="/vps/bandwagonhost/">搬瓦工</a>（洛杉矶 CN2 GIA-E、香港 CN2 GIA），追求高性能与多机房选 <a href="/vps/dmit/">DMIT</a>；想要香港 / 日本三网精品线路可以看看 LightLayer、VMISS、Gomami 等商家。</p>',
+  },
+  {
+    q: 'CN2 GIA VPS 一般多少钱？',
+    a: '<p>美国西海岸 CN2 GIA 入门套餐大约每月 5–10 美元起（通常需要季付或年付），香港 CN2 GIA 由于带宽昂贵，入门价格大约每月 10–30 美元甚至更高。</p>',
+  },
+  {
+    q: '怎么确认买到的是真正的 CN2 GIA？',
+    a: '<p>购买后用 NextTrace / BestTrace 做回程路由追踪：如果回程全程经过 59.43.x.x 节点（AS4809），并且没有经过 202.97.x.x（163 骨干），就是 CN2 GIA；如果国内段出现 202.97.x.x，则是 CN2 GT。</p>',
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  keywords="CN2 GIA VPS,CN2 GIA VPS推荐,三网CN2 GIA,香港CN2 GIA,美国CN2 GIA,CMIN2 VPS,9929 VPS,高端VPS推荐"
+  jsonLd={[
+    webPage({ path, name: title, description, type: 'CollectionPage' }),
+    breadcrumb(crumbs),
+    itemList('CN2 GIA VPS 商家推荐', premium.map((p) => ({ name: p.name, url: `/vps/${p.slug}/` }))),
+    faqPage(faq),
+  ]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <h1>CN2 GIA VPS 推荐（{year}）</h1>
+      <p class="lead">
+        CN2 GIA 是中国电信的高端国际线路，去回程全程走 AS4809 精品网，晚高峰依然低延迟、低丢包。本页汇总 {premium.length} 家高端线路商家的 {rows.length} 款 CN2 GIA / CMIN2 / 9929 套餐，按价格从低到高排列。
+      </p>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="section-tight">
+      <h2>高端线路商家排行</h2>
+      <div class="grid grid-3">
+        {premium.map((p, i) => <ProviderCard provider={p} rank={i + 1} />)}
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="section-head">
+        <div>
+          <h2>CN2 GIA / CMIN2 / 9929 套餐价格对比</h2>
+          <p>按折合月价从低到高排序 · 想要更多筛选条件，请到 <a href="/plans/?route=CN2%20GIA">套餐对比页</a></p>
+        </div>
+      </div>
+      <PlanTable rows={rows} showProvider caption="CN2 GIA VPS 套餐对比" />
+    </section>
+
+    <section class="section-tight narrow">
+      <Faq items={faq} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .narrow {
+    max-width: 860px;
+  }
+</style>

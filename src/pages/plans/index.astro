@@ -1,0 +1,201 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import { allPlans, providers, regionsWithPlans, routesInUse, sortByMonthly } from '../../data';
+import { REGION_LABEL } from '../../lib/format';
+import { breadcrumb, webPage } from '../../lib/schema';
+import { SITE } from '../../config';
+
+const path = '/plans/';
+const year = SITE.dataUpdated.slice(0, 4);
+const title = `VPS套餐对比 ${year}：${allPlans.length} 款 VPS 价格、配置、线路一览 | VPSTJ.COM`;
+const description = `横向对比 ${providers.length} 家商家共 ${allPlans.length} 款 VPS 套餐，可按 CN2 GIA / CMIN2 / 9929 / 普通线路、香港 / 日本 / 美国等机房和价格筛选排序，一键直达官网购买。`;
+const crumbs = [
+  { name: '首页', href: '/' },
+  { name: '套餐对比', href: path },
+];
+const rows = [...allPlans].sort(sortByMonthly).map((plan) => ({ plan, provider: plan.provider }));
+---
+
+<Base title={title} description={description} path={path} jsonLd={[webPage({ path, name: title, description, type: 'CollectionPage' }), breadcrumb(crumbs)]}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <h1>VPS 套餐对比</h1>
+      <p class="lead">{providers.length} 家商家 · {allPlans.length} 款套餐，按线路、机房、价格自由筛选。默认按“折合月价”从低到高排序。</p>
+    </div>
+  </section>
+
+  <div class="container section-tight">
+    <form class="filters card" id="filters" aria-label="筛选套餐" onsubmit="return false">
+      <label>
+        <span>线路</span>
+        <select name="route">
+          <option value="">全部线路</option>
+          {routesInUse.map((r) => <option value={r}>{r}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>地区</span>
+        <select name="region">
+          <option value="">全部地区</option>
+          {regionsWithPlans.map((r) => <option value={r}>{REGION_LABEL[r]}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>商家</span>
+        <select name="provider">
+          <option value="">全部商家</option>
+          {providers.map((p) => <option value={p.slug}>{p.short}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>内存</span>
+        <select name="ram">
+          <option value="0">不限</option>
+          <option value="1024">≥ 1 GB</option>
+          <option value="2048">≥ 2 GB</option>
+          <option value="4096">≥ 4 GB</option>
+          <option value="8192">≥ 8 GB</option>
+        </select>
+      </label>
+      <label>
+        <span>排序</span>
+        <select name="sort">
+          <option value="price">月价从低到高</option>
+          <option value="price-desc">月价从高到低</option>
+          <option value="ram">内存从大到小</option>
+          <option value="cpu">CPU 从多到少</option>
+        </select>
+      </label>
+      <button type="reset" class="btn btn-ghost btn-sm">重置</button>
+    </form>
+    <p class="count small muted" aria-live="polite">共 <b id="count">{rows.length}</b> 款套餐</p>
+    <PlanTable rows={rows} showProvider id="plans-table" caption="VPS 套餐对比表" />
+    <p class="empty muted" id="empty" hidden>没有符合条件的套餐，试试放宽筛选条件。</p>
+  </div>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement | null;
+  const tbody = document.querySelector<HTMLTableSectionElement>('#plans-table tbody');
+  const countEl = document.getElementById('count');
+  const emptyEl = document.getElementById('empty');
+
+  if (form && tbody) {
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
+    const params = new URLSearchParams(location.search);
+    for (const key of ['route', 'region', 'provider', 'ram', 'sort']) {
+      const v = params.get(key);
+      const el = form.elements.namedItem(key) as HTMLSelectElement | null;
+      if (v && el && Array.from(el.options).some((o) => o.value === v)) el.value = v;
+    }
+
+    const apply = () => {
+      const fd = new FormData(form);
+      const route = String(fd.get('route') ?? '');
+      const region = String(fd.get('region') ?? '');
+      const provider = String(fd.get('provider') ?? '');
+      const ram = Number(fd.get('ram') ?? 0);
+      const sort = String(fd.get('sort') ?? 'price');
+
+      let shown = 0;
+      for (const tr of rows) {
+        const d = tr.dataset;
+        const ok =
+          (!route || (d.routes ?? '').split('|').includes(route)) &&
+          (!region || (d.regions ?? '').split('|').includes(region)) &&
+          (!provider || d.provider === provider) &&
+          Number(d.ram) >= ram;
+        tr.hidden = !ok;
+        if (ok) shown++;
+      }
+
+      const num = (tr: HTMLTableRowElement, k: string) => Number(tr.dataset[k] ?? 0);
+      const sorted = [...rows].sort((a, b) => {
+        switch (sort) {
+          case 'price-desc':
+            return num(b, 'monthly') - num(a, 'monthly');
+          case 'ram':
+            return num(b, 'ram') - num(a, 'ram') || num(a, 'monthly') - num(b, 'monthly');
+          case 'cpu':
+            return num(b, 'cpu') - num(a, 'cpu') || num(a, 'monthly') - num(b, 'monthly');
+          default:
+            return num(a, 'monthly') - num(b, 'monthly');
+        }
+      });
+      tbody.append(...sorted);
+
+      if (countEl) countEl.textContent = String(shown);
+      if (emptyEl) emptyEl.hidden = shown > 0;
+
+      const q = new URLSearchParams();
+      if (route) q.set('route', route);
+      if (region) q.set('region', region);
+      if (provider) q.set('provider', provider);
+      if (ram) q.set('ram', String(ram));
+      if (sort !== 'price') q.set('sort', sort);
+      const qs = q.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    };
+
+    form.addEventListener('change', apply);
+    form.addEventListener('reset', () => setTimeout(apply, 0));
+    apply();
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+    padding: 16px;
+    margin-bottom: 12px;
+    position: sticky;
+    top: 72px;
+    z-index: 5;
+  }
+  .filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    flex: 1 1 140px;
+  }
+  .filters select {
+    appearance: none;
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: var(--bg)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2378716c' stroke-width='1.6'/%3E%3C/svg%3E")
+      no-repeat right 12px center;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 32px 8px 12px;
+    cursor: pointer;
+  }
+  .filters select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .count {
+    margin: 0 0 10px;
+  }
+  .empty {
+    text-align: center;
+    padding: 30px;
+  }
+  @media (max-width: 760px) {
+    .filters {
+      position: static;
+    }
+    .filters label {
+      flex: 1 1 calc(50% - 12px);
+    }
+  }
+</style>

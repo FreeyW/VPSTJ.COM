@@ -1,0 +1,237 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import { article, breadcrumb, faqPage } from '../../lib/schema';
+import { premium, budget } from '../../data';
+import type { FaqItem } from '../../data/types';
+
+const path = '/guide/';
+const title = 'VPS 选购指南：CN2 GIA、CMIN2、9929 线路区别与 VPS 怎么选 | VPSTJ.COM';
+const description =
+  '新手 VPS 选购指南：一文看懂 CN2 GIA、CN2 GT、CMIN2、9929、4837 与普通线路的区别，按电信/联通/移动和建站、开发等用途挑选 VPS，附线路测试方法与购买注意事项。';
+const crumbs = [
+  { name: '首页', href: '/' },
+  { name: 'VPS 选购指南', href: path },
+];
+
+const faq: FaqItem[] = [
+  {
+    q: 'CN2 GIA 和 CN2 GT 有什么区别？',
+    a: '<p>两者都属于中国电信 CN2（AS4809）网络。<strong>CN2 GIA</strong> 去程、回程全程走 CN2 精品网，晚高峰依然稳定；<strong>CN2 GT</strong> 只在出国段使用 CN2，国内段仍走普通 163 骨干网，晚高峰容易绕路和丢包。预算允许时优先选 CN2 GIA。</p>',
+  },
+  {
+    q: '联通、移动用户也适合买 CN2 GIA 吗？',
+    a: '<p>CN2 GIA 对电信用户最友好；联通用户更推荐 9929（CUII）或 4837 优化线路，移动用户更推荐 CMIN2 / CMI 线路。现在很多商家提供“三网优化”或“三网 CN2 GIA 回程”的套餐，能让三网用户都获得不错的体验。</p>',
+  },
+  {
+    q: '香港、日本、美国 VPS 怎么选？',
+    a: '<p>追求最低延迟选<strong>香港</strong>（大陆 30–60 ms 左右），日本其次（约 60–100 ms），美国西海岸约 130–180 ms，但美国机房带宽更大、价格更低、流量更多。对延迟敏感的业务选香港 / 日本，大流量或预算有限选美国。</p>',
+  },
+  {
+    q: '境外 VPS 建站需要 ICP 备案吗？',
+    a: '<p>服务器位于中国大陆以外时，不需要也无法办理 ICP 备案。但面向国内用户的网站，访问速度高度依赖线路质量，建议选择 CN2 GIA 等优化线路，并遵守当地法律法规。</p>',
+  },
+  {
+    q: '买 VPS 选月付还是年付？',
+    a: '<p>第一次购买某个商家，建议先月付或季付测试线路是否适合自己的网络，确认满意后再续费年付。年付 / 限量促销套餐通常单价最低，但多数不支持退款。</p>',
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  type="article"
+  keywords="VPS选购指南,CN2 GIA是什么,CN2 GIA和CN2 GT区别,CMIN2,9929线路,4837,VPS怎么选,VPS线路测试"
+  jsonLd={[
+    article({ path, headline: 'VPS 选购指南：CN2 GIA、CMIN2、9929 线路区别与 VPS 怎么选', description, published: '2026-12-08' }),
+    breadcrumb(crumbs),
+    faqPage(faq),
+  ]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <h1>VPS 选购指南：线路、机房与配置怎么选</h1>
+      <p class="lead">
+        同样 1 核 1G 的 VPS，价格可以相差十倍，主要差别在<strong>网络线路</strong>。这篇指南帮你弄清 CN2 GIA、CMIN2、9929 等线路的区别，并按用途给出选购建议。
+      </p>
+    </div>
+  </section>
+
+  <div class="container section-tight guide">
+    <aside class="toc card" aria-label="目录">
+      <p class="toc-title">目录</p>
+      <ol>
+        <li><a href="#routes">常见线路一览</a></li>
+        <li><a href="#carrier">按运营商选线路</a></li>
+        <li><a href="#usage">按用途选 VPS</a></li>
+        <li><a href="#region">机房地区怎么选</a></li>
+        <li><a href="#spec">配置与流量</a></li>
+        <li><a href="#test">如何测试线路</a></li>
+        <li><a href="#tips">购买注意事项</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ol>
+    </aside>
+
+    <article class="prose">
+      <h2 id="routes">一、常见线路一览</h2>
+      <p>
+        “线路”指数据包在你的电脑和 VPS 之间经过的网络路径。从境外 VPS 回到国内（<strong>回程</strong>）的线路，往往决定了晚高峰的速度和稳定性。下面是 VPS 商家宣传中最常见的几种线路：
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>线路</th><th>所属运营商 / AS 号</th><th>特点</th><th>价格</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>CN2 GIA</strong></td><td>中国电信 AS4809</td><td>去回程全程走 CN2 精品网，低延迟、低丢包，晚高峰稳定，电信用户首选</td><td>高</td></tr>
+            <tr><td><strong>CN2 GT</strong></td><td>中国电信 AS4134 + AS4809</td><td>仅出国段走 CN2，国内段走 163 骨干，晚高峰一般</td><td>中</td></tr>
+            <tr><td><strong>CMIN2</strong></td><td>中国移动 AS58807</td><td>移动国际精品网，移动用户体验接近 CN2 GIA</td><td>高</td></tr>
+            <tr><td><strong>CMI</strong></td><td>中国移动 AS58453</td><td>移动国际普通线路，香港 / 亚太方向表现不错</td><td>中</td></tr>
+            <tr><td><strong>9929（CUII）</strong></td><td>中国联通 AS9929 / AS10099</td><td>联通精品网（A 网），联通用户晚高峰表现好</td><td>高</td></tr>
+            <tr><td><strong>4837</strong></td><td>中国联通 AS4837</td><td>联通普通骨干（169），质量中上，常见于美西优化线路</td><td>中</td></tr>
+            <tr><td><strong>普通线路</strong></td><td>163 / 4837 / CMI 等</td><td>未做针对大陆的优化，白天可用，晚高峰可能慢，胜在便宜、流量大</td><td>低</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">
+        简单记：<strong>电信看 CN2 GIA，联通看 9929，移动看 CMIN2</strong>。“三网 CN2 GIA / 三网优化”表示商家对三家运营商的回程都做了优化。
+      </p>
+
+      <h2 id="carrier">二、按你的宽带运营商选线路</h2>
+      <ul>
+        <li><strong>电信宽带</strong>：优先 CN2 GIA，其次 CN2 GT。推荐看看 <a href="/vps/bandwagonhost/">搬瓦工</a>、<a href="/vps/dmit/">DMIT</a> 的 CN2 GIA 套餐。</li>
+        <li><strong>联通宽带</strong>：优先 9929 / CUII，其次 4837 或 CN2 GIA。</li>
+        <li><strong>移动宽带</strong>：优先 CMIN2 / CMI，香港机房通常表现最好。</li>
+        <li><strong>不确定 / 多人使用</strong>：选“三网优化”或三网 CN2 GIA 回程的机房，兼容性最好。</li>
+      </ul>
+
+      <h2 id="usage">三、按用途选 VPS</h2>
+      <h3>1. 建站（面向国内访客）</h3>
+      <p>
+        访问速度直接影响用户体验和搜索排名，建议选择<strong>香港 / 日本 / 美西 CN2 GIA</strong> 等优化线路。小型博客 1 核 1G 足够，WordPress + 缓存插件建议 2G 内存起步。
+      </p>
+      <h3>2. 外贸站、面向海外访客</h3>
+      <p>线路对大陆优化与否不重要，选择离目标用户近的机房即可，<a href="/cheap/">普通线路的便宜 VPS</a> 性价比更高。</p>
+      <h3>3. 学习 Linux、开发测试、跑脚本</h3>
+      <p>
+        对线路要求不高，推荐 <a href="/vps/racknerd/">RackNerd</a>、<a href="/vps/cloudcone/">CloudCone</a> 一年十几美元的年付特价套餐，可以随便折腾。
+      </p>
+      <h3>4. 远程办公、对延迟敏感的业务</h3>
+      <p>选择<strong>香港 CN2 GIA / CMIN2</strong>，延迟最低；注意香港带宽贵，套餐流量通常较少。</p>
+      <h3>5. 大流量下载、备份、对象存储网关</h3>
+      <p>选择美国 / 欧洲普通线路的大流量套餐，或者大硬盘套餐，单位流量成本最低。</p>
+
+      <h2 id="region">四、机房地区怎么选</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>地区</th><th>到大陆延迟（参考）</th><th>优点</th><th>缺点</th></tr></thead>
+          <tbody>
+            <tr><td><a href="/region/hong-kong/">香港</a></td><td>30–60 ms</td><td>延迟最低，适合建站和交互类业务</td><td>价格高、流量少</td></tr>
+            <tr><td><a href="/region/japan/">日本</a></td><td>60–100 ms</td><td>延迟低、网络质量好</td><td>优化线路价格偏高</td></tr>
+            <tr><td><a href="/region/usa/">美国（西海岸）</a></td><td>130–180 ms</td><td>价格低、带宽大、流量多</td><td>延迟较高</td></tr>
+            <tr><td>新加坡</td><td>70–120 ms</td><td>东南亚业务首选</td><td>大陆直连线路选择少</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">以上延迟为普遍经验值，实际取决于你所在地区、运营商和具体线路。</p>
+
+      <h2 id="spec">五、配置与流量怎么看</h2>
+      <ul>
+        <li><strong>CPU / 内存</strong>：个人建站 1 核 1G 起步；跑数据库、Docker 多个容器建议 2 核 2G 以上。</li>
+        <li><strong>硬盘</strong>：优先 NVMe / SSD；纯备份类业务可选大硬盘 HDD 套餐。</li>
+        <li><strong>流量</strong>：注意商家是“单向计费”还是“双向计费”，以及超额后是限速还是停机。</li>
+        <li><strong>带宽</strong>：CN2 GIA 等优化线路带宽通常较小（如 100 Mbps–1 Gbps），普通线路常见 1 Gbps 共享。</li>
+        <li><strong>虚拟化</strong>：优先选择 KVM，可自定义内核、开启 BBR，隔离性好。</li>
+      </ul>
+
+      <h2 id="test">六、如何测试 VPS 线路</h2>
+      <p>购买前可以用商家提供的<strong>测试 IP / Looking Glass</strong> 做简单测试，购买后可以在 VPS 上进一步验证：</p>
+      <ol>
+        <li><strong>Ping 延迟</strong>：在本地 <code>ping 测试IP</code>，看延迟和丢包率，最好在晚上 8–11 点高峰期测试。</li>
+        <li><strong>路由追踪</strong>：使用 NextTrace、BestTrace 或 <code>mtr</code> 查看去程 / 回程经过的节点，确认是否为 AS4809（CN2）、AS9929、AS58807 等。</li>
+        <li><strong>下载测速</strong>：下载商家提供的测试文件，观察高峰期速度。</li>
+        <li><strong>综合性能</strong>：在 VPS 上运行 YABS 等基准测试脚本，检查 CPU、硬盘 IO 与网络。</li>
+      </ol>
+
+      <h2 id="tips">七、购买注意事项</h2>
+      <ul>
+        <li>先看<strong>退款政策</strong>：如搬瓦工有 30 天退款保证，部分特价套餐不支持退款。</li>
+        <li>留意<strong>付款周期</strong>：特价套餐常常只有年付，续费价格通常与首付相同（“续费同价”），购买前确认。</li>
+        <li>大部分商家支持<strong>支付宝</strong>，也有不少支持 PayPal、信用卡和 USDT。</li>
+        <li>保管好账户与 root 密码，开启 SSH 密钥登录，定期备份重要数据。</li>
+        <li>遵守当地及服务器所在地的法律法规，以及商家的服务条款（TOS）。</li>
+      </ul>
+
+      <div class="next card">
+        <p><strong>看完指南，开始挑选：</strong></p>
+        <p>
+          <a class="btn btn-primary btn-sm" href="/cn2-gia/">CN2 GIA 高端 VPS（{premium.length} 家）</a>
+          <a class="btn btn-ghost btn-sm" href="/cheap/">便宜 VPS（{budget.length} 家）</a>
+          <a class="btn btn-ghost btn-sm" href="/plans/">全部套餐对比</a>
+        </p>
+      </div>
+
+      <Faq items={faq} />
+    </article>
+  </div>
+</Base>
+
+<style>
+  .guide {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: 84px;
+    padding: 16px 18px;
+    font-size: 0.9rem;
+  }
+  .toc-title {
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .toc li {
+    margin: 4px 0;
+  }
+  .toc a {
+    color: var(--text-2);
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  .next {
+    padding: 18px 20px;
+    margin: 2em 0;
+  }
+  .next p:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+  .next .btn {
+    text-decoration: none;
+  }
+  .prose :global(.faq) {
+    margin-top: 2.5em;
+  }
+  @media (max-width: 900px) {
+    .guide {
+      grid-template-columns: 1fr;
+    }
+    .toc {
+      position: static;
+    }
+  }
+</style>

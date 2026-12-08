@@ -1,0 +1,286 @@
+---
+import type { Plan, Provider } from '../data/types';
+import { CYCLE_LABEL, bestPrice, monthly, monthlyLabel, money, planLink, ramLabel, REGION_LABEL } from '../lib/format';
+import RouteTags from './RouteTags.astro';
+import AffLink from './AffLink.astro';
+
+export interface Row {
+  plan: Plan;
+  provider: Provider;
+}
+export interface Props {
+  rows: Row[];
+  showProvider?: boolean;
+  caption?: string;
+  id?: string;
+}
+const { rows, showProvider = false, caption, id } = Astro.props;
+---
+
+<div class="table-wrap plan-table-wrap">
+  <table class="plan-table" id={id}>
+    {caption && <caption class="sr-only">{caption}</caption>}
+    <colgroup>
+      <col class="w-name" />
+      <col class="w-spec" />
+      <col class="w-traffic" />
+      <col class="w-route" />
+      <col class="w-price" />
+      <col class="w-buy" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">套餐</th>
+        <th scope="col">配置</th>
+        <th scope="col">流量 / 带宽</th>
+        <th scope="col">线路 / 机房</th>
+        <th scope="col">价格</th>
+        <th scope="col"><span class="sr-only">购买</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map(({ plan, provider }) => {
+          const bp = bestPrice(plan);
+          return (
+            <tr
+              id={showProvider ? undefined : `plan-${plan.id}`}
+              data-routes={plan.routes.join('|')}
+              data-regions={plan.regions.join('|')}
+              data-tier={provider.tier}
+              data-provider={provider.slug}
+              data-monthly={monthly(bp).toFixed(4)}
+              data-ram={plan.ram}
+              data-cpu={plan.cpu}
+            >
+              <th scope="row" class="c-name" data-label="套餐">
+                {showProvider && (
+                  <a class="prov" href={`/vps/${provider.slug}/#plan-${plan.id}`}>
+                    {provider.short}
+                  </a>
+                )}
+                <span class="pname">{plan.name}</span>
+                <span class="pline muted">{plan.line}</span>
+                <RouteTags routes={plan.routes} promo={plan.promo} />
+              </th>
+              <td data-label="配置">
+                <span class="spec">
+                  <b>{plan.cpu}</b> 核 · <b>{ramLabel(plan.ram)}</b>
+                </span>
+                <span class="sub">{plan.disk}</span>
+              </td>
+              <td data-label="流量/带宽">
+                <span class="spec">{plan.traffic}</span>
+                <span class="sub">{plan.bandwidth}</span>
+                {plan.ip && <span class="sub">{plan.ip}</span>}
+              </td>
+              <td data-label="线路/机房">
+                <span class="spec">{plan.routeNote ?? plan.routes.join(' / ')}</span>
+                <span class="sub">{plan.locations.length ? plan.locations.join('、') : plan.regions.map((r) => REGION_LABEL[r]).join('、')}</span>
+              </td>
+              <td data-label="价格" class="c-price">
+                <ul class="prices">
+                  {plan.prices.map((p) => (
+                    <li>
+                      <b>{money(p)}</b>
+                      <span>/{CYCLE_LABEL[p.cycle]}</span>
+                    </li>
+                  ))}
+                </ul>
+                <span class="permo">折合 {monthlyLabel(plan)}/月</span>
+              </td>
+              <td class="c-buy">
+                <AffLink href={planLink(provider, plan)} class="btn btn-primary btn-sm" title={`购买 ${provider.short} ${plan.name}`}>
+                  购买
+                </AffLink>
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .plan-table {
+    width: 100%;
+    min-width: 860px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .w-name {
+    width: 25%;
+  }
+  .w-spec {
+    width: 15%;
+  }
+  .w-traffic {
+    width: 15%;
+  }
+  .w-route {
+    width: 18%;
+  }
+  .w-price {
+    width: 17%;
+  }
+  .w-buy {
+    width: 10%;
+  }
+  .plan-table td,
+  .plan-table th {
+    overflow-wrap: anywhere;
+  }
+  .plan-table th,
+  .plan-table td {
+    padding: 14px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+  .plan-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .plan-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .plan-table tbody tr:hover {
+    background: color-mix(in srgb, var(--brand-soft) 45%, transparent);
+  }
+  .plan-table tbody tr:target {
+    background: var(--brand-soft);
+  }
+  .c-name {
+    font-weight: 400;
+    min-width: 190px;
+  }
+  .prov {
+    display: block;
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin-bottom: 2px;
+  }
+  .pname {
+    display: block;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pline {
+    display: block;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+  .spec {
+    display: block;
+    color: var(--text);
+  }
+  .spec b {
+    font-weight: 700;
+  }
+  .sub {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .prices {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .prices li {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .prices li:first-child b {
+    font-size: 1.05rem;
+    color: var(--brand);
+  }
+  .prices span {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .permo {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 0 6px;
+    border-radius: 4px;
+  }
+  .c-buy {
+    vertical-align: middle !important;
+    text-align: right !important;
+  }
+
+  @media (max-width: 760px) {
+    .plan-table-wrap {
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+    .plan-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .plan-table {
+      min-width: 0;
+    }
+    .plan-table colgroup {
+      display: none;
+    }
+    .plan-table,
+    .plan-table tbody,
+    .plan-table tr,
+    .plan-table th,
+    .plan-table td {
+      display: block;
+    }
+    .plan-table tr {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+    .plan-table th,
+    .plan-table td {
+      padding: 0;
+      border: 0;
+    }
+    .plan-table .c-name {
+      grid-column: 1 / -1;
+    }
+    .plan-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .c-buy {
+      grid-column: 1 / -1;
+      text-align: left !important;
+    }
+    .c-buy :global(.btn) {
+      width: 100%;
+      padding: 11px;
+    }
+  }
+</style>

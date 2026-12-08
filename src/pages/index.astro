@@ -1,0 +1,289 @@
+---
+import Base from '../layouts/Base.astro';
+import ProviderCard from '../components/ProviderCard.astro';
+import PlanCard from '../components/PlanCard.astro';
+import Faq from '../components/Faq.astro';
+import { allPlans, budget, premium, providers, regionsWithPlans, sortByMonthly } from '../data';
+import type { FaqItem } from '../data/types';
+import { REGION_LABEL } from '../lib/format';
+import { faqPage, itemList, organization, website } from '../lib/schema';
+import { SITE } from '../config';
+
+const year = SITE.dataUpdated.slice(0, 4);
+const title = `VPS推荐 ${year}：CN2 GIA 高端VPS与便宜VPS推荐、套餐对比 - VPSTJ.COM`;
+const description = SITE.description;
+
+const featured = allPlans.filter((p) => p.featured).sort(sortByMonthly).slice(0, 6);
+const regionCount = (r: string) => allPlans.filter((p) => p.regions.includes(r as never)).length;
+
+const faq: FaqItem[] = [
+  {
+    q: 'VPS 推荐哪家比较好？',
+    a: `<p>看需求和预算：追求国内访问速度、晚高峰稳定，推荐 <a href="/vps/bandwagonhost/">搬瓦工</a>、<a href="/vps/dmit/">DMIT</a> 等 CN2 GIA 高端线路；预算有限、用来学习和开发测试，推荐 <a href="/vps/racknerd/">RackNerd</a>、<a href="/vps/cloudcone/">CloudCone</a> 等年付十几美元的便宜 VPS。</p>`,
+  },
+  {
+    q: '什么是 CN2 GIA？为什么更贵？',
+    a: '<p>CN2 GIA 是中国电信的高端国际出口线路（AS4809），去回程都走 CN2 精品网，延迟低、丢包少，晚高峰依然稳定。由于带宽成本远高于普通线路，CN2 GIA VPS 价格通常是普通 VPS 的数倍。详见 <a href="/guide/">VPS 选购指南</a>。</p>',
+  },
+  {
+    q: '便宜 VPS 能用来建站吗？',
+    a: '<p>可以。RackNerd、CloudCone 这类普通线路 VPS 适合个人博客、外贸站、开发测试等场景；如果网站主要面向国内访客且对速度要求高，建议选择 CN2 GIA 或三网优化线路。</p>',
+  },
+  {
+    q: '这些 VPS 支持支付宝付款吗？',
+    a: '<p>本站收录的大部分商家都支持支付宝付款，部分商家还支持微信、PayPal、信用卡或 USDT，具体见各商家详情页的“付款方式”。</p>',
+  },
+  {
+    q: '本站的价格准确吗？',
+    a: `<p>本站数据整理于 ${SITE.dataUpdated}，VPS 商家会不定期调价或上下架限量套餐，请以点击“购买”后官网显示的价格为准。发现错误欢迎在 GitHub 提交反馈。</p>`,
+  },
+];
+
+const listSchema = itemList(
+  'VPS 商家推荐',
+  providers.map((p) => ({ name: p.name, url: `/vps/${p.slug}/` })),
+);
+---
+
+<Base title={title} description={description} path="/" jsonLd={[organization, website, listSchema, faqPage(faq)]}>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">VPSTJ · VPS 推荐</p>
+        <h1>VPS推荐：<span class="hl">CN2 GIA 高端线路</span>与高性价比 VPS 精选</h1>
+        <p class="lead">
+          收录 {providers.length} 家口碑商家、{allPlans.length} 款在售套餐，按线路、机房、价格横向对比。电信 CN2 GIA、移动 CMIN2、联通 9929 一目了然，帮你选到真正适合自己的 VPS。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/cn2-gia/">CN2 GIA VPS 推荐</a>
+          <a class="btn btn-ghost" href="/cheap/">便宜 VPS 推荐</a>
+          <a class="btn btn-ghost" href="/plans/">全部套餐对比</a>
+        </div>
+        <p class="updated small muted">数据更新：{SITE.dataUpdated} · 价格以官网为准</p>
+      </div>
+      <div class="quick card" aria-label="快速选择">
+        <p class="quick-title">30 秒快速选择</p>
+        <a href="/plans/?route=CN2%20GIA" class="q"><span class="tag tag-gia">CN2 GIA</span><span>电信宽带 / 建站首选</span><i>→</i></a>
+        <a href="/plans/?route=CMIN2" class="q"><span class="tag tag-cmi">CMIN2</span><span>移动宽带首选</span><i>→</i></a>
+        <a href="/plans/?route=9929" class="q"><span class="tag tag-cu">9929</span><span>联通宽带首选</span><i>→</i></a>
+        <a href="/cheap/" class="q"><span class="tag">普通线路</span><span>预算有限 / 学习测试</span><i>→</i></a>
+        <a href="/region/hong-kong/" class="q"><span class="tag tag-gt">香港</span><span>延迟最低</span><i>→</i></a>
+      </div>
+    </div>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>编辑精选套餐</h2>
+              <p>综合线路、价格和稳定性挑选的高性价比套餐</p>
+            </div>
+            <a href="/plans/">全部 {allPlans.length} 款套餐 →</a>
+          </div>
+          <div class="grid grid-3">
+            {featured.map((plan) => (
+              <PlanCard plan={plan} provider={plan.provider} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Premium</span>
+          <h2>CN2 GIA 高端 VPS 推荐</h2>
+          <p>三网优化 / CN2 GIA / CMIN2 / 9929 精品线路，晚高峰稳定，适合建站与对速度敏感的业务</p>
+        </div>
+        <a href="/cn2-gia/">查看 CN2 GIA VPS →</a>
+      </div>
+      <div class="grid grid-3">
+        {premium.map((p, i) => <ProviderCard provider={p} rank={i + 1} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Budget</span>
+          <h2>普通线路 · 便宜 VPS 推荐</h2>
+          <p>年付十几美元起，大内存大流量，适合学习 Linux、开发测试、外贸建站</p>
+        </div>
+        <a href="/cheap/">查看便宜 VPS →</a>
+      </div>
+      <div class="grid grid-2">
+        {budget.map((p, i) => <ProviderCard provider={p} rank={i + 1} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>按地区挑选 VPS</h2>
+          <p>离你越近延迟越低，香港 / 日本适合低延迟业务，美国价格更低、流量更大</p>
+        </div>
+      </div>
+      <div class="regions grid grid-4">
+        {
+          regionsWithPlans.map((r) => (
+            <a class="region card" href={`/region/${r}/`}>
+              <b>{REGION_LABEL[r]} VPS</b>
+              <span class="muted small">{regionCount(r)} 款套餐</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>一分钟看懂 VPS 线路</h2>
+          <p>同样配置价格差十倍？关键在回国线路</p>
+        </div>
+        <a href="/guide/">阅读完整选购指南 →</a>
+      </div>
+      <div class="grid grid-3 explain">
+        <div class="card">
+          <span class="tag tag-gia">CN2 GIA · AS4809</span>
+          <h3>电信精品网</h3>
+          <p>去回程全程 CN2，延迟低、晚高峰稳定，电信用户首选，也是最受欢迎的高端线路。</p>
+        </div>
+        <div class="card">
+          <span class="tag tag-cmi">CMIN2 · AS58807</span>
+          <h3>移动精品网</h3>
+          <p>中国移动国际精品线路，移动宽带用户体验接近 CN2 GIA，多见于香港、日本机房。</p>
+        </div>
+        <div class="card">
+          <span class="tag tag-cu">9929 · AS9929</span>
+          <h3>联通精品网</h3>
+          <p>联通 A 网（CUII），联通用户晚高峰表现出色，近年在美西、香港、日本越来越常见。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container narrow">
+      <Faq items={faq} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding: 56px 0 48px;
+    background:
+      radial-gradient(1000px 380px at 85% -10%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 40px;
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.9rem);
+    line-height: 1.22;
+    margin-bottom: 16px;
+  }
+  .hl {
+    color: var(--brand);
+  }
+  .lead {
+    font-size: 1.08rem;
+    color: var(--text-2);
+    max-width: 640px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 22px 0 14px;
+  }
+  .updated {
+    margin: 0;
+  }
+  .quick {
+    padding: 18px;
+    display: grid;
+    gap: 6px;
+  }
+  .quick-title {
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  .q {
+    display: grid;
+    grid-template-columns: 88px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--text);
+    border: 1px solid transparent;
+  }
+  .q .tag {
+    justify-content: center;
+  }
+  .q:hover {
+    text-decoration: none;
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .q i {
+    font-style: normal;
+    color: var(--muted);
+  }
+  .band {
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .region {
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+  }
+  .region:hover {
+    text-decoration: none;
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+  .explain .card {
+    padding: 20px;
+  }
+  .explain h3 {
+    margin: 12px 0 6px;
+  }
+  .explain p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+  .narrow {
+    max-width: 860px;
+  }
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

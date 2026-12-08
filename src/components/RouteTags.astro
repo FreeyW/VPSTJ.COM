@@ -1,0 +1,15 @@
+---
+import type { RouteTag } from '../data/types';
+import { routeClass } from '../lib/format';
+
+export interface Props {
+  routes: RouteTag[];
+  promo?: boolean;
+}
+const { routes, promo = false } = Astro.props;
+---
+
+<span class="tags">
+  {promo && <span class="tag tag-promo">限量</span>}
+  {routes.map((r) => <span class={`tag ${routeClass(r)}`}>{r}</span>)}
+</span>

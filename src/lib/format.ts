@@ -31,7 +31,7 @@ export const REGION_LABEL: Record<RegionSlug, string> = {
   other: '其他',
 };
 
-const CURRENCY_SYMBOL = { USD: '$', CNY: '¥', HKD: 'HK$', EUR: '€' } as const;
+const CURRENCY_SYMBOL = { USD: '$', CNY: '¥', HKD: 'HK$', EUR: '€', CAD: 'C$' } as const;
 
 export function money(p: Price): string {
   const sym = CURRENCY_SYMBOL[p.currency ?? 'USD'];
@@ -40,7 +40,7 @@ export function money(p: Price): string {
 }
 
 /** 粗略汇率（2026-12，仅用于跨币种排序比较，展示仍用原币种） */
-const USD_RATE = { USD: 1, EUR: 1.16, CNY: 0.14, HKD: 0.128 } as const;
+const USD_RATE = { USD: 1, EUR: 1.16, CNY: 0.14, HKD: 0.128, CAD: 0.72 } as const;
 
 /** 月均价格（原币种） */
 export function monthly(p: Price): number {
@@ -109,4 +109,9 @@ export function routeClass(tag: RouteTag): string {
 /** 拉丁字母结尾的名称与中文之间补一个空格，例如 “CloudCone 优缺点” */
 export function sp(name: string): string {
   return /[A-Za-z0-9)）.]$/.test(name) ? `${name} ` : name;
+}
+
+/** 商家名加上 “VPS”，名称本身以 VPS 结尾时不重复，例如 “DMIT VPS”“GreenCloudVPS” */
+export function withVps(name: string): string {
+  return /VPS$/i.test(name) ? sp(name) : `${sp(name)}VPS`;
 }

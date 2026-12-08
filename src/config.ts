@@ -9,9 +9,9 @@ export const SITE = {
   title: 'VPS推荐 - VPSTJ.COM',
   tagline: 'CN2 GIA 高端 VPS 与高性价比 VPS 推荐',
   description:
-    'VPSTJ.COM 专注 VPS 推荐：整理搬瓦工、DMIT、V.PS、LightLayer 等 CN2 GIA / CMIN2 / 9929 高端线路 VPS，以及 RackNerd、CloudCone 便宜 VPS 的最新套餐、价格、机房与购买链接，帮你快速选到合适的 VPS。',
+    'VPSTJ.COM 专注 VPS 推荐：整理搬瓦工、DMIT、V.PS、LightLayer、VMISS、GreenCloudVPS、GoMami 等 CN2 GIA / CMIN2 / 9929 高端线路 VPS，以及 RackNerd、CloudCone 便宜 VPS 的最新套餐、价格、机房与购买链接。',
   keywords:
-    'VPS推荐,CN2 GIA VPS,便宜VPS,搬瓦工,DMIT,RackNerd,CloudCone,香港VPS,日本VPS,美国VPS,VPS优惠',
+    'VPS推荐,CN2 GIA VPS,便宜VPS,搬瓦工,DMIT,VMISS,GreenCloudVPS,GoMami,RackNerd,CloudCone,香港VPS,日本VPS,美国VPS',
   locale: 'zh_CN',
   lang: 'zh-CN',
   github: 'https://github.com/FreeyW/VPSTJ.COM',

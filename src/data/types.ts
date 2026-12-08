@@ -10,7 +10,7 @@ export type Cycle =
   | 'biennial'
   | 'triennial';
 
-export type Currency = 'USD' | 'CNY' | 'HKD' | 'EUR';
+export type Currency = 'USD' | 'CNY' | 'HKD' | 'EUR' | 'CAD';
 
 /** 用于筛选的线路标签 */
 export type RouteTag =

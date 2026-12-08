@@ -2,7 +2,7 @@
 
 # VPSTJ.COM - VPS推荐 | CN2 GIA VPS推荐与便宜VPS推荐（2026）
 
-**[VPSTJ.COM](https://vpstj.com)**（VPS推荐）专注为大家推荐高性价比、CN2 GIA 高品质 VPS。本项目整理了 **6 家** 口碑 VPS 商家、**55 款** 在售套餐的配置、价格、机房与线路，包括 搬瓦工、DMIT、V.PS、LightLayer 等 **CN2 GIA / CMIN2 / 9929 高端线路 VPS**，以及 RackNerd、CloudCone 等 **便宜 VPS**，并附带官网购买链接。
+**[VPSTJ.COM](https://vpstj.com)**（VPS推荐）专注为大家推荐高性价比、CN2 GIA 高品质 VPS。本项目整理了 **9 家** 口碑 VPS 商家、**95 款** 在售套餐的配置、价格、机房与线路，包括 搬瓦工、DMIT、V.PS、LightLayer、VMISS、GreenCloudVPS、GoMami 等 **CN2 GIA / CMIN2 / 9929 高端线路 VPS**，以及 RackNerd、CloudCone 等 **便宜 VPS**，并附带官网购买链接。
 
 🌐 网站地址：**https://vpstj.com** ｜ 📅 数据更新：**2026-12-08** ｜ 价格以商家官网为准
 
@@ -25,6 +25,9 @@
 | [DMIT](https://vpstj.com/vps/dmit/) | CN2 高端 | CN2 GIA / 9929 / CMIN2 / BGP | 美国、香港、日本 | $3.07/月起 | ✅ | [访问官网](https://www.dmit.io/aff.php?aff=6583) |
 | [V.PS](https://vpstj.com/vps/vpshosting/) | CN2 高端 | CN2 GIA / 9929 / CMIN2 / 普通线路 / CMI | 美国、日本、新加坡、欧洲、香港 | €6.95/月起 | ✅ | [访问官网](https://vps.hosting/?affid=1122) |
 | [LightLayer](https://vpstj.com/vps/lightlayer/) | CN2 高端 | CN2 GIA / CMIN2 / CN2 / CMI / BGP | 美国、香港、新加坡、台湾、欧洲 | $2.08/月起 | ✅ | [访问官网](https://account.lightlayer.net/?affid=1003) |
+| [VMISS](https://vpstj.com/vps/vmiss/) | CN2 高端 | CN2 GIA / 9929 / CMIN2 / BGP / 普通线路 | 美国、香港、日本、韩国 | C$2.50/月起 | ✅ | [访问官网](https://app.vmiss.com/aff.php?aff=5925) |
+| [GreenCloudVPS](https://vpstj.com/vps/greencloud/) | CN2 高端 | CN2 GIA / 9929 / CMIN2 / CMI / 普通线路 | 日本、新加坡、美国、欧洲、加拿大、香港 | $2.08/月起 | ✅ | [访问官网](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| [GoMami](https://vpstj.com/vps/gomami/) | CN2 高端 | CN2 GIA / 9929 / CMIN2 | 香港、日本、新加坡、美国、欧洲 | $29/月起 | ✅ | [访问官网](https://gomami.io/aff.php?aff=302) |
 | [RackNerd](https://vpstj.com/vps/racknerd/) | 普通线路 | 普通线路 | 美国 | $1.83/月起 | ✅ | [访问官网](https://my.racknerd.com/aff.php?aff=4543) |
 | [CloudCone](https://vpstj.com/vps/cloudcone/) | 普通线路 | 普通线路 | 美国 | $1.24/月起 | ✅ | [访问官网](https://app.cloudcone.com/?ref=12925) |
 
@@ -37,11 +40,11 @@
 | CloudCone | BF-26-SSD-VPS-1 | 1核 / 1 GB / 20 GB SSD | 普通线路 | $14.89/年付 | $1.24 | [购买](https://app.cloudcone.com/vps/542/create?token=bf-26-ssd-vps-1&ref=12925) |
 | CloudCone | BDAY26-VPS-1 | 1核 / 1 GB / 25 GB SSD | 普通线路 | $18.28/年付 | $1.52 | [购买](https://app.cloudcone.com/vps/522/create?token=bday26-vps-1&ref=12925) |
 | CloudCone | Frankenstein-26-SSD-VPS-1 | 2核 / 1.25 GB / 30 GB SSD | 普通线路 | $20.25/年付 | $1.69 | [购买](https://app.cloudcone.com/vps/536/create?token=frankenstein-26-ssd-vps-1&ref=12925) |
+| VMISS | CN.HK.INTL.Basic | 1核 / 1 GB / 10 GB SSD | 普通线路 | C$30/年付 | C$2.50 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=38) |
 | RackNerd | 1 GB KVM VPS 特价 | 1核 / 1 GB / 20 GB SSD | 普通线路 | $21.99/年付 | $1.83 | [购买](https://my.racknerd.com/aff.php?aff=4543&pid=952) |
 | CloudCone | BF-26-SSD-VPS-2 | 2核 / 2 GB / 30 GB SSD | 普通线路 | $24.98/年付 | $2.08 | [购买](https://app.cloudcone.com/vps/543/create?token=bf-26-ssd-vps-2&ref=12925) |
 | LightLayer | 香港 VP02-A 年付 | 1核 / 1 GB / 50 GB SSD | CN2/CMI | $24.99/年付 | $2.08 | [购买](https://account.lightlayer.net/index.php?/cart/specialoffer/&affid=1003) |
 | LightLayer | 新加坡 VP02-A 年付 | 1核 / 1 GB / 50 GB SSD | CN2/CMIN2 | $24.99/年付 | $2.08 | [购买](https://account.lightlayer.net/index.php?/cart/specialoffer/&affid=1003) |
-| LightLayer | 台湾 VP01-A 年付 | 1核 / 1 GB / 50 GB SSD | CN2/BGP | $24.99/年付 | $2.08 | [购买](https://account.lightlayer.net/index.php?/cart/specialoffer/&affid=1003) |
 
 ## CN2 GIA 高端 VPS 推荐
 
@@ -57,7 +60,7 @@ CN2 GIA（AS4809）是中国电信的高端国际线路，去回程全程走 CN2
 - **付款方式**：支付宝、银联、PayPal、信用卡
 - **退款政策**：新账户购买后 30 天内可申请退款（30-day money-back guarantee），需提交工单；续费订单、IP 被墙等情况不适用，以官网条款为准。
 - **最低价格**：$8.33/月起
-- **详细介绍**：[搬瓦工 VPS 套餐详情](https://vpstj.com/vps/bandwagonhost/)
+- **详细介绍**：[搬瓦工VPS 套餐详情](https://vpstj.com/vps/bandwagonhost/)
 
 | 套餐 | CPU | 内存 | 硬盘 | 流量 | 带宽 | 线路 | 机房 | 价格 | 购买 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -162,6 +165,103 @@ CN2 GIA（AS4809）是中国电信的高端国际线路，去回程全程走 CN2
 **优点**：价格低：圣何塞 CN2 GIA 月付 $4.9 起，亚太 Premium 年付 $24.99 起；香港、台湾、新加坡、圣何塞均有 Premium 优化线路（电信 CN2 为主）；同机房可选 Premium / Standard / Global，官方提供测试 IP；促销款多为续费同价，云服务器可在线升级；支持支付宝、PayPal。
 
 **不足**：品牌较新（2024 年起），公开信息较少；原则上不退款，促销款明确不退；亚太 Premium 小带宽套餐只有 5–10 Mbps；联通方向多为普通直连，没有 9929 精品网；购物车需登录后才能查看，套餐以下单页为准。
+
+### 5. VMISS
+
+> 加拿大商家，自有 AS967 网络，香港 / 东京 / 大阪 / 首尔 / 洛杉矶多机房，洛杉矶 CN2 GIA、9929、CMIN2 与三网 TRI 线路齐全，入门款约 5 加元/月，支持支付宝。
+
+- **官网（AFF）**：https://app.vmiss.com/aff.php?aff=5925
+- **线路**：CN2 GIA / 9929 / CMIN2 / BGP / 普通线路
+- **机房**：美国、香港、日本、韩国
+- **付款方式**：支付宝、信用卡、USDT
+- **退款政策**：第三方与用户反馈：新购 3 天内、流量较少时可申请退款，会扣少量手续费；官方条款以官网为准，建议先月付测试。
+- **最低价格**：C$2.50/月起
+- **详细介绍**：[VMISS VPS 套餐详情](https://vpstj.com/vps/vmiss/)
+
+| 套餐 | CPU | 内存 | 硬盘 | 流量 | 带宽 | 线路 | 机房 | 价格 | 购买 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| US.LA.CN2.Basic | 1 核 | 1 GB | 10 GB SSD | 300 GB/月 | 200 Mbps | 电信 CN2 GIA | 美国洛杉矶 | C$6/月付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=7) |
+| US.LA.CN2.Core | 1 核 | 1 GB | 15 GB SSD | 600 GB/月 | 200 Mbps | 电信 CN2 GIA | 美国洛杉矶 | C$12/月付<br>C$120/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=8) |
+| US.LA.9929.Basic | 1 核 | 1 GB | 10 GB SSD | 500 GB/月 | 200 Mbps | 电信 / 联通走 9929，移动走 CMIN2 | 美国洛杉矶 | C$5/月付<br>C$50/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=57) |
+| US.LA.CMIN2.Basic | 1 核 | 1 GB | 10 GB SSD | 400 GB/月 | 200 Mbps | 移动 CMIN2 | 美国洛杉矶 | C$5/月付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=44) |
+| US.LA.TRI.Basic | 1 核 | 1 GB | 10 GB SSD | 500 GB/月 | 200 Mbps | 三网精品：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 美国洛杉矶 | C$8/月付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=32) |
+| CN.HK.BGP.Basic | 1 核 | 1 GB | 10 GB SSD | 300 GB/月（双向） | 100 Mbps | 大陆优化 BGP，三网直连 | 中国香港 | C$5/月付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=50) |
+| CN.HK.BGP #DC3 Basic | 1 核 | 1 GB | 10 GB SSD | 300 GB/月 | 100 Mbps | 优化 BGP（第三方测评：电信 CN2，联通 / 移动直连） | 中国香港 #DC3 | C$5/月付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=90) |
+| CN.HK.INTL.Basic | 1 核 | 1 GB | 10 GB SSD | 1 TB/月 | 500 Mbps | 国际线路（NTT + CMI），移动直连较好，电信常绕路 | 中国香港 | C$30/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=38) |
+| CN.HK.INTL.Core | 1 核 | 1 GB | 15 GB SSD | 2 TB/月 | 500 Mbps | 国际线路（NTT + CMI） | 中国香港 | C$60/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925) |
+| JP.TKY.TRI.Basic | 1 核 | 1 GB | 10 GB SSD | 300 GB/月 | 100 Mbps | 三网优化（按运营商智能选路，回程走精品网） | 日本东京 | C$12/月付<br>C$120/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=101) |
+| JP.TKY.IIJ.Basic | 1 核 | 1 GB | 10 GB SSD | 500 GB/月 | 500 Mbps | IIJ（移动友好，晚高峰可能拥堵） | 日本东京 | C$5/月付<br>C$50/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=67) |
+| JP.TKY.BGP.Basic | 1 核 | 1 GB | 10 GB SSD | 400 GB/月 | 500 Mbps | BGP（含软银 SoftBank） | 日本东京 | C$5/月付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=72) |
+| JP.OSA.IIJ.Basic | 1 核 | 1 GB | 10 GB SSD | 500 GB/月 | 500 Mbps | IIJ | 日本大阪 | C$5/月付<br>C$50/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=25) |
+| KR.SEL.Basic | 1 核 | 1 GB | 10 GB SSD | 300 GB/月 | 50 Mbps | 三网直连（第三方测评电信走 CN2） | 韩国首尔 | C$5/月付<br>C$50/年付 | [购买](https://app.vmiss.com/aff.php?aff=5925&pid=62) |
+
+**优点**：线路选择多：洛杉矶 CN2 GIA、9929、CMIN2、三网 TRI 齐全；入门价格低，大部分系列 5–6 加元/月起；香港、东京、大阪、首尔、洛杉矶多机房，自有 ASN；年付约 83 折，支持支付宝、信用卡、USDT。
+
+**不足**：带宽普遍较小，香港 / 首尔 / TRI 系列 50–200 Mbps；热门套餐常缺货，需蹲补货；退款窗口短，第三方反馈退款扣手续费、换 IP 收费；部分系列近期涨价（如洛杉矶 TRI），香港 #DC2 已整体终止；加元计价，实际扣款随汇率浮动。
+
+### 6. 绿云 GreenCloudVPS
+
+> 2013 年起运营的老牌商家，CN Premium Optimized 系列在东京、新加坡走 CN2 GIA + 9929 + CMIN2 三网精品回程，月付 $25 起；另有全球约 30 个机房的低价 KVM，$6/月起，支持支付宝。
+
+- **官网（AFF）**：https://greencloudvps.com/billing/aff.php?aff=10915
+- **线路**：CN2 GIA / 9929 / CMIN2 / CMI / 普通线路
+- **机房**：日本、新加坡、美国、欧洲、加拿大、香港
+- **付款方式**：支付宝、PayPal、信用卡、加密货币
+- **退款政策**：新客户首台 VPS 7 天内可退款；CN Premium Optimized、促销 / 特价套餐、东京多数套餐、加密货币付款、已用流量较多的订单不退款。
+- **最低价格**：$2.08/月起
+- **详细介绍**：[GreenCloudVPS 套餐详情](https://vpstj.com/vps/greencloud/)
+
+| 套餐 | CPU | 内存 | 硬盘 | 流量 | 带宽 | 线路 | 机房 | 价格 | 购买 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CN Premium Plan Mini | 1 核 | 2 GB | 20 GB NVMe | 500 GB/月 | 500 Mbps | 东京：CN2 GIA + 9929 + CMIN2；新加坡：CN2 GIA + 9929 + CMI | 日本东京、新加坡 | $25/月付<br>$270/年付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| CN Premium Plan 1 | 2 核 | 4 GB | 40 GB NVMe | 1 TB/月 | 1 Gbps | 东京：CN2 GIA + 9929 + CMIN2；新加坡：CN2 GIA + 9929 + CMI | 日本东京、新加坡 | $45/月付<br>$486/年付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| CN Premium Plan 2 | 4 核 | 8 GB | 80 GB NVMe | 2 TB/月 | 1.5 Gbps | 东京：CN2 GIA + 9929 + CMIN2；新加坡：CN2 GIA + 9929 + CMI | 日本东京、新加坡 | $85/月付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| CN Premium Plan 3 | 8 核 | 16 GB | 160 GB NVMe | 4 TB/月 | 2 Gbps | 东京：CN2 GIA + 9929 + CMIN2；新加坡：CN2 GIA + 9929 + CMI | 日本东京、新加坡 | $165/月付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| CN Premium Plan 4 | 8 核 | 32 GB | 320 GB NVMe | 8 TB/月 | 3 Gbps | 东京：CN2 GIA + 9929 + CMIN2；新加坡：CN2 GIA + 9929 + CMI | 日本东京、新加坡 | $320/月付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| SSDKVM-1 | 1 核 | 1 GB | 15 GB SSD | 1.5 TB/月（亚太减半） | 10 Gbps 共享 | 普通国际线路（无大陆优化） | 美国多地、欧洲、加拿大 | $6/月付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| RyzenKVM-1 | 1 核 | 1 GB | 15 GB NVMe | 亚太 750 GB/月，美欧 1.5 TB/月 | 1–10 Gbps | 普通国际线路；东京为 IIJ / 软银 | 新加坡、日本东京、中国香港、越南河内、美欧多地 | $6/月付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| Budget KVM Sale 2 🔥 | 2 核 | 4 GB | 35 GB NVMe / SSD | 4 TB/月 | 10 Gbps | 普通国际线路 | 美国（库存轮换） | $25/年付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| Storage-0.5TB | 1 核 | 2 GB | 500 GB SATA | 3 TB/月（亚太 1 TB） | 10 Gbps | 普通国际线路 | 美国凤凰城、美国 Ogden、荷兰阿姆斯特丹 | $25/年付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915) |
+| Windows US1 | 1 核 | 1 GB | 25 GB SSD | 不限流量 | 1 Gbps | 普通国际线路 | 美国 | $8/月付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915&pid=335) |
+| Windows US2 | 2 核 | 2 GB | 40 GB SSD | 不限流量 | 1 Gbps | 普通国际线路 | 美国 | $16/月付 | [购买](https://greencloudvps.com/billing/aff.php?aff=10915&pid=340) |
+
+**优点**：CN Premium 系列东京 / 新加坡三网精品回程（CN2 GIA + 9929 + CMIN2 / CMI）；老牌商家（2013 年至今），自有硬件，机房多；常规 KVM 10Gbps 端口、大流量，$6/月起，续费同价；支持支付宝、PayPal、信用卡、加密货币。
+
+**不足**：CN Premium 价格偏高，而且明确不退款；常规 KVM 走普通线路，晚高峰到国内质量一般；东京低配和促销款常缺货；亚太机房流量只有美欧的一半，超额 $15/TB。
+
+### 7. GoMami
+
+> 新晋高端商家，香港 / 东京 / 新加坡 / 洛杉矶 / 法兰克福全部走 CN2 GIA + 9929 + CMIN2 三网精品回程，新一代 AMD EPYC / Ryzen + NVMe，1–10 Gbps 大带宽，东京 / 新加坡 / 洛杉矶 $29/月起。
+
+- **官网（AFF）**：https://gomami.io/aff.php?aff=302
+- **线路**：CN2 GIA / 9929 / CMIN2
+- **机房**：香港、日本、新加坡、美国、欧洲
+- **付款方式**：支付宝、信用卡、加密货币
+- **退款政策**：新购订单 24 小时内可全额退款（扣除原交易手续费），超过 24 小时或续费订单不退；加密货币付款不退；24 小时内流量超过 10 GB 等情况失去退款资格。
+- **最低价格**：$29/月起
+- **详细介绍**：[GoMami VPS 套餐详情](https://vpstj.com/vps/gomami/)
+
+| 套餐 | CPU | 内存 | 硬盘 | 流量 | 带宽 | 线路 | 机房 | 价格 | 购买 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HKG.Pulse.Nano | 2 核 | 2 GB | 40 GB NVMe | 500 GB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 中国香港 | $49/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| HKG.Pulse.Mini | 2 核 | 4 GB | 60 GB NVMe | 1 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 中国香港 | $59/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| HKG.Pulse.Air | 4 核 | 8 GB | 80 GB NVMe | 2 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 中国香港 | $119/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| HKG.Turin.Mini | 2 核 | 4 GB | 100 GB NVMe | 1 TB/月 | 2 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 中国香港 | $69/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| HKG.Turin.Air | 4 核 | 8 GB | 140 GB NVMe | 2 TB/月 | 2 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 中国香港 | $129/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| HKG.Turin.Pro | 6 核 | 16 GB | 180 GB NVMe | 5 TB/月 | 5 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 中国香港 | $299/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| JPN.Pulse.Nano | 2 核 | 2 GB | 40 GB NVMe | 500 GB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 日本东京 | $29/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| JPN.Pulse.Mini | 2 核 | 4 GB | 40 GB NVMe | 1 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 日本东京 | $49/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| JPN.Pulse.Air | 4 核 | 8 GB | 60 GB NVMe | 2 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 日本东京 | $89/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| SIN.Pulse.Nano | 2 核 | 2 GB | 40 GB NVMe | 500 GB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 新加坡 | $29/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| SIN.Pulse.Mini | 2 核 | 4 GB | 60 GB NVMe | 1 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 新加坡 | $49/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| LAX.Pulse.Nano | 2 核 | 2 GB | 40 GB NVMe | 1 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 美国洛杉矶 | $29/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| LAX.Pulse.Mini | 2 核 | 4 GB | 60 GB NVMe | 2 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 美国洛杉矶 | $59/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| LAX.Pulse.Air | 4 核 | 8 GB | 80 GB NVMe | 4 TB/月 | 2 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 美国洛杉矶 | $129/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+| FRA.Pulse.Nano | 2 核 | 2 GB | 40 GB NVMe | 1 TB/月 | 1 Gbps | 三网精品回程：电信 CN2 GIA + 联通 9929 + 移动 CMIN2 | 德国法兰克福 | $29/月付 | [购买](https://gomami.io/aff.php?aff=302) |
+
+**优点**：五个机房全部三网精品回程，晚高峰表现评价好；硬件新：EPYC 9575F / DDR5 / PCIe Gen5 NVMe（香港 Turin）；带宽大（1–10 Gbps），流量只计出站；支持支付宝、信用卡，付款后自动开通。
+
+**不足**：价格高：香港 $49/月起，主力配置 $59–299/月；退款窗口只有 24 小时，加密货币付款不退；第三方测评未见 IPv6；品牌较新，公司背景公开资料少。
 
 ## 普通线路便宜 VPS 推荐
 

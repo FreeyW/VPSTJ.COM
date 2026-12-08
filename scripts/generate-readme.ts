@@ -15,6 +15,7 @@ import {
   planLink,
   providerFrom,
   ramLabel,
+  withVps,
 } from '../src/lib/format.ts';
 import type { Provider, RegionSlug, RouteTag } from '../src/data/types.ts';
 
@@ -40,7 +41,7 @@ function providerSection(p: Provider, n: number): string {
   );
   if (p.refund) out.push(`- **退款政策**：${p.refund}`);
   if (from) out.push(`- **最低价格**：${from.label}/月起`);
-  out.push(`- **详细介绍**：[${p.short} VPS 套餐详情](${url}/vps/${p.slug}/)`);
+  out.push(`- **详细介绍**：[${withVps(p.short).trim()} 套餐详情](${url}/vps/${p.slug}/)`);
   out.push('');
   out.push('| 套餐 | CPU | 内存 | 硬盘 | 流量 | 带宽 | 线路 | 机房 | 价格 | 购买 |');
   out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');

@@ -8,7 +8,7 @@ import Faq from '../../components/Faq.astro';
 import AffLink from '../../components/AffLink.astro';
 import { providers, regionsWithPlans, sortByMonthly } from '../../data';
 import type { FaqItem, Plan, Provider, RegionSlug, RouteTag } from '../../data/types';
-import { CYCLE_LABEL, REGION_LABEL, bestPrice, money, monthlyLabel, planLink, providerFrom, ramLabel, routeClass, sp } from '../../lib/format';
+import { CYCLE_LABEL, REGION_LABEL, bestPrice, money, monthlyLabel, planLink, providerFrom, ramLabel, routeClass, sp, withVps } from '../../lib/format';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
 import { SITE } from '../../config';
 
@@ -28,7 +28,7 @@ const tierLabel = p.tier === 'premium' ? 'CN2 高端线路' : '普通线路 / �
 
 const S = sp(p.short);
 const hasCoupons = Boolean(p.coupons?.length);
-const title = `${S}VPS推荐${year}：套餐价格、机房线路${hasCoupons ? '与优惠码' : ''} - VPSTJ`;
+const title = `${withVps(p.short)}推荐${year}：套餐价格、机房线路${hasCoupons ? '与优惠码' : ''} - VPSTJ`;
 const regionText = regions.length > 4 ? `${regions.slice(0, 4).map((r) => REGION_LABEL[r]).join('、')}等` : regions.map((r) => REGION_LABEL[r]).join('、');
 const premiumRoutes = routes.filter((r) => r !== '普通线路');
 const routeText = premiumRoutes.length ? `${premiumRoutes.slice(0, 4).join(' / ')} 线路` : '普通国际线路';
@@ -36,7 +36,7 @@ const fullDescription = `${p.name} 最新 VPS 套餐汇总（${year}年${month}�
 const description = fullDescription.length > 150 ? `${fullDescription.slice(0, 149)}…` : fullDescription;
 const keywords = [
   `${p.short}`,
-  `${S}VPS`,
+  withVps(p.short).trim(),
   `${S}套餐`,
   `${S}官网`,
   ...(hasCoupons ? [`${S}优惠码`] : []),
@@ -58,6 +58,13 @@ for (const plan of p.plans) {
 }
 
 const cheapest = [...p.plans].sort(sortByMonthly)[0];
+const directCount = p.plans.filter((x) => x.url || (x.pid && p.affPid)).length;
+const buyHint =
+  directCount === p.plans.length
+    ? '点击“购买”直达官网下单页。'
+    : directCount === 0
+      ? '点击“购买”进入官网，再在对应分类中选择套餐下单。'
+      : '点击“购买”直达官网下单页（部分套餐进入官网后在对应分类中选择）。';
 const autoFaq: FaqItem[] = [
   {
     q: `${p.short}最便宜的套餐多少钱？`,
@@ -103,7 +110,7 @@ const planList = itemList(
       <div class="hero-grid">
         <div>
           <p class="eyebrow">{tierLabel}</p>
-          <h1>{p.name} VPS 套餐推荐</h1>
+          <h1>{/VPS$/i.test(p.name) ? p.name : `${p.name} VPS`} 套餐推荐</h1>
           <p class="lead">{p.summary}</p>
           <div class="tags hero-tags">
             {routes.map((r) => <span class={`tag ${routeClass(r)}`}>{r}</span>)}
@@ -152,7 +159,7 @@ const planList = itemList(
       <div class="section-head">
         <div>
           <h2>{S}套餐与价格</h2>
-          <p>共 {p.plans.length} 款套餐，点击“购买”直达官网下单页。价格整理于 {SITE.dataUpdated}，以官网为准。线路怎么选见<a href="/guide/">选购指南</a>。</p>
+          <p>共 {p.plans.length} 款套餐，{buyHint}价格整理于 {SITE.dataUpdated}，以官网为准。线路怎么选见<a href="/guide/">选购指南</a>。</p>
         </div>
       </div>
       {

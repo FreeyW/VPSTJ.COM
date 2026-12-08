@@ -1,6 +1,6 @@
 ---
 import type { Plan, Provider } from '../data/types';
-import { CYCLE_LABEL, bestPrice, monthly, monthlyLabel, money, planLink, ramLabel, REGION_LABEL } from '../lib/format';
+import { CYCLE_LABEL, bestPrice, monthlyUsd, monthlyLabel, money, planLink, ramLabel, REGION_LABEL } from '../lib/format';
 import RouteTags from './RouteTags.astro';
 import AffLink from './AffLink.astro';
 
@@ -49,7 +49,7 @@ const { rows, showProvider = false, caption, id } = Astro.props;
               data-regions={plan.regions.join('|')}
               data-tier={provider.tier}
               data-provider={provider.slug}
-              data-monthly={monthly(bp).toFixed(4)}
+              data-monthly={monthlyUsd(bp).toFixed(4)}
               data-ram={plan.ram}
               data-cpu={plan.cpu}
             >

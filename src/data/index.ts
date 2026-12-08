@@ -1,5 +1,5 @@
 import type { Plan, Provider, RegionSlug, RouteTag } from './types';
-import { bestPrice, monthly } from '../lib/format.ts';
+import { bestPrice, monthlyUsd } from '../lib/format.ts';
 
 import bandwagonhost from './providers/bandwagonhost.ts';
 import dmit from './providers/dmit.ts';
@@ -38,7 +38,7 @@ export const allPlans: PlanWithProvider[] = providers.flatMap((provider) =>
   provider.plans.map((plan) => ({ ...plan, provider })),
 );
 
-export const sortByMonthly = (a: Plan, b: Plan) => monthly(bestPrice(a)) - monthly(bestPrice(b));
+export const sortByMonthly = (a: Plan, b: Plan) => monthlyUsd(bestPrice(a)) - monthlyUsd(bestPrice(b));
 
 const REGION_ORDER: RegionSlug[] = [
   'hong-kong',

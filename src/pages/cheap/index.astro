@@ -6,7 +6,7 @@ import PlanTable from '../../components/PlanTable.astro';
 import Faq from '../../components/Faq.astro';
 import { allPlans, budget, sortByMonthly } from '../../data';
 import type { FaqItem } from '../../data/types';
-import { monthly, bestPrice } from '../../lib/format';
+import { monthlyUsd, bestPrice } from '../../lib/format';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
 import { SITE } from '../../config';
 
@@ -18,7 +18,7 @@ const budgetRows = allPlans
   .map((plan) => ({ plan, provider: plan.provider }));
 // 高端商家中月均 5 美元以内的入门款
 const cheapPremium = allPlans
-  .filter((p) => p.provider.tier === 'premium' && monthly(bestPrice(p)) <= 5)
+  .filter((p) => p.provider.tier === 'premium' && monthlyUsd(bestPrice(p)) <= 5)
   .sort(sortByMonthly)
   .map((plan) => ({ plan, provider: plan.provider }));
 

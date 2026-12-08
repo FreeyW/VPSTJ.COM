@@ -52,14 +52,22 @@ export function priceLabel(p: Price): string {
   return `${money(p)}/${CYCLE_SHORT[p.cycle]}`;
 }
 
-/** 月均价格（美元口径，用于排序和“起价”展示） */
+/** 粗略汇率（仅用于跨币种排序比较，展示仍用原币种） */
+const USD_RATE = { USD: 1, EUR: 1.16, CNY: 0.14, HKD: 0.128 } as const;
+
+/** 月均价格（原币种） */
 export function monthly(p: Price): number {
   return p.amount / CYCLE_MONTHS[p.cycle];
 }
 
+/** 月均价格（折算为美元，用于排序和比较） */
+export function monthlyUsd(p: Price): number {
+  return monthly(p) * USD_RATE[p.currency ?? 'USD'];
+}
+
 /** 套餐的最低月均价格对应的价格条目 */
 export function bestPrice(plan: Plan): Price {
-  return [...plan.prices].sort((a, b) => monthly(a) - monthly(b))[0];
+  return [...plan.prices].sort((a, b) => monthlyUsd(a) - monthlyUsd(b))[0];
 }
 
 /** 套餐的主展示价格：优先展示最短周期（门槛最低），促销年付套餐展示年付 */
@@ -89,7 +97,7 @@ export function planLink(provider: Provider, plan: Plan): string {
 
 /** 商家最低月均价格 */
 export function providerFrom(provider: Provider): { plan: Plan; label: string } | undefined {
-  const sorted = [...provider.plans].sort((a, b) => monthly(bestPrice(a)) - monthly(bestPrice(b)));
+  const sorted = [...provider.plans].sort((a, b) => monthlyUsd(bestPrice(a)) - monthlyUsd(bestPrice(b)));
   const plan = sorted[0];
   if (!plan) return undefined;
   return { plan, label: monthlyLabel(plan) };

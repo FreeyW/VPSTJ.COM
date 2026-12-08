@@ -1,12 +1,123 @@
-import type { Provider } from '../types';
-const p: Provider = {
-  slug: 'racknerd', name: 'racknerd 测试', short: 'racknerd', tier: 'budget', website: 'https://example.com', aff: 'https://example.com/aff.php?aff=1', affPid: 'https://example.com/aff.php?aff=1&pid={pid}',
-  summary: '测试', intro: ['测试'], tags: ['测试'], bestFor: '测试', pros: ['a'], cons: ['b'],
-  datacenters: [{ location: '洛杉矶', route: 'CN2 GIA' }], payment: ['支付宝'], refund: '30天', order: 1,
-  coupons: [{ code: 'TEST', desc: '测试' }],
+import type { Plan, Provider } from '../types';
+
+const LOCATIONS = ['圣何塞', '洛杉矶 DC03', '西雅图', '纽约', '芝加哥', '达拉斯', '多伦多'];
+
+const special = (
+  id: string,
+  name: string,
+  cpu: number,
+  ramGB: number,
+  disk: string,
+  traffic: string,
+  annual: number,
+  pid: string,
+  extra: Partial<Plan> = {},
+): Plan => ({
+  id,
+  line: 'KVM VPS 特价（年付，续费同价）',
+  name,
+  cpu,
+  ram: ramGB * 1024,
+  disk,
+  bandwidth: '1 Gbps',
+  traffic,
+  ip: '1 IPv4',
+  prices: [
+    { cycle: 'annual', amount: annual },
+    { cycle: 'biennial', amount: +(annual * 2).toFixed(2) },
+  ],
+  regions: ['usa', 'canada'],
+  locations: LOCATIONS,
+  routes: ['普通线路'],
+  routeNote: '普通线路（国内推荐选圣何塞）',
+  pid,
+  promo: true,
+  ...extra,
+});
+
+const racknerd: Provider = {
+  slug: 'racknerd',
+  name: 'RackNerd',
+  short: 'RackNerd',
+  tier: 'budget',
+  website: 'https://www.racknerd.com/',
+  aff: 'https://my.racknerd.com/aff.php?aff=4543',
+  affPid: 'https://my.racknerd.com/aff.php?aff=4543&pid={pid}',
+  company: 'RackNerd LLC',
+  founded: '2019 年',
+  hq: '美国加州',
+  virtualization: 'KVM',
+  summary: '以年付特价闻名的美国 VPS 商家，1G 内存年付 $21.99 起且终身续费同价，7 个机房可选，支持支付宝和 USDT。',
+  intro: [
+    'RackNerd 是 2019 年成立于美国加州的 IaaS 服务商，提供 KVM VPS、独立服务器、虚拟主机和机柜托管，在北美、欧洲和亚洲拥有约 20 个机房，曾多次入选 Inc. 5000 快速成长企业榜单。',
+    'RackNerd 最出名的是黑五、新年等节日推出的<strong>超低价年付 KVM VPS</strong>，官方明确特价套餐<strong>终身续费同价</strong>。平时官网也常驻一组 VPS 特价，1G 内存年付 $21.99、2G 内存年付 $35.99，流量给得很大（1G 款每月 3 TB）。',
+    'RackNerd 所有机房到中国大陆都是<strong>普通线路</strong>，晚高峰可能出现丢包或绕路。国内用户建议优先选择<strong>圣何塞</strong>或<strong>洛杉矶 DC03</strong> 机房，并在购买前用官方测试 IP 在晚高峰自测。它非常适合学习 Linux、搭建博客、开发测试和海外业务。',
+  ],
+  tags: ['年付特价', '终身续费同价', '大流量', '支付宝 / USDT', '7 个机房'],
+  bestFor: '预算有限、学习与开发测试',
+  pros: [
+    '价格低，常驻特价 1G 内存年付 $21.99，节日促销更便宜',
+    '特价套餐终身续费同价',
+    '流量配额大，1 Gbps 端口',
+    '机房多，下单前可用测试 IP 自测',
+    '支持支付宝、PayPal 和 USDT 等加密货币',
+  ],
+  cons: [
+    '到中国大陆均为普通线路，晚高峰延迟和丢包波动明显',
+    '默认不退款，买前务必测试线路',
+    '最便宜的黑五 / 新年款很快售罄',
+    'IPv6 需要提交工单申请，且仅部分机房支持',
+  ],
+  datacenters: [
+    { location: '圣何塞 San Jose', route: '普通线路', note: '测试 IP 192.210.207.88，国内用户优先推荐' },
+    { location: '洛杉矶 DC03', route: '普通线路', note: '测试 IP 107.174.51.158，原 DC02 已于 2026 年 5 月并入 DC03' },
+    { location: '西雅图 Seattle', route: '普通线路', note: '测试 IP 192.3.253.2' },
+    { location: '纽约 / 芝加哥 / 达拉斯', route: '普通线路', note: '美中、美东机房，到国内延迟较高' },
+    { location: '多伦多 Toronto', route: '普通线路', note: '加拿大机房' },
+  ],
+  payment: ['支付宝', 'PayPal', '信用卡', 'USDT 等加密货币'],
+  refund: '服务条款写明付款后默认不提供退款，可联系客服按个案处理，购买前请先用测试 IP 测试线路。',
+  perks: ['特价套餐终身续费同价', '付款后即时开通', '面板支持重装、VNC、防火墙及常用应用一键安装', '7 × 24 工单支持'],
+  faq: [
+    {
+      q: 'RackNerd 选哪个机房好？',
+      a: '<p>面向中国大陆访问，建议优先选择<strong>圣何塞</strong>，其次是<strong>洛杉矶 DC03</strong>（原 DC02 已于 2026 年 5 月并入 DC03）。纽约、芝加哥、达拉斯等美中美东机房到国内延迟较高，只推荐给面向北美用户的业务。</p>',
+    },
+    {
+      q: 'RackNerd 的黑五 / 新年特价还能买吗？',
+      a: '<p>2026 年黑五款（1G 内存年付 $15.98 等）已售罄。RackNerd 通常会在新年、国庆等节点推出新的限量特价，平时可以购买官网常驻的 VPS 特价款（1G 年付 $21.99 起）。</p>',
+    },
+  ],
+  order: 8,
   plans: [
-    { id: 'a', line: 'L1', name: 'Plan A', cpu: 1, ram: 1024, disk: '20 GB SSD', bandwidth: '1 Gbps', traffic: '1 TB/月', prices: [{ cycle: 'quarterly', amount: 49.99 }, { cycle: 'annual', amount: 169.99 }], regions: ['usa'], locations: ['洛杉矶'], routes: ['CN2 GIA'], pid: '1', featured: true },
-    { id: 'b', line: 'L2', name: 'Plan B', cpu: 2, ram: 2048, disk: '40 GB SSD', bandwidth: '1 Gbps', traffic: '2 TB/月', prices: [{ cycle: 'monthly', amount: 9.99 }], regions: ['hong-kong'], locations: ['香港'], routes: ['CMIN2', '9929'], promo: true },
+    special('1gb-special', '1 GB KVM VPS 特价', 1, 1, '20 GB SSD', '3 TB/月', 21.99, '952', { featured: true }),
+    special('2gb-special', '2 GB KVM VPS 特价', 2, 2, '35 GB SSD', '5 TB/月', 35.99, '953', { featured: true }),
+    special('4gb-special', '4 GB KVM VPS 特价', 3, 4, '60 GB SSD', '7 TB/月', 59.99, '954'),
+    special('6gb-special', '6 GB KVM VPS 特价', 6, 6, '100 GB SSD', '12 TB/月', 89.99, '955'),
+    special('8gb-special', '8 GB KVM VPS 特价', 7, 8, '150 GB SSD', '20 TB/月', 119.99, '956'),
+    {
+      id: 'kvm-1gb',
+      line: '常规 KVM VPS（支持月付）',
+      name: 'KVM-1GB',
+      cpu: 2,
+      ram: 1024,
+      disk: '50 GB SSD',
+      bandwidth: '1 Gbps',
+      traffic: '1 TB/月',
+      ip: '1 IPv4',
+      prices: [
+        { cycle: 'monthly', amount: 17.99 },
+        { cycle: 'quarterly', amount: 53.97 },
+        { cycle: 'annual', amount: 215.88 },
+      ],
+      regions: ['usa', 'canada'],
+      locations: LOCATIONS,
+      routes: ['普通线路'],
+      routeNote: '普通线路',
+      pid: '20',
+      note: '常规月付套餐，价格明显高于特价款，只推荐需要月付的用户。',
+    },
   ],
 };
-export default p;
+
+export default racknerd;

@@ -4,7 +4,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { providers, premium, budget, allPlans, sortByMonthly } from '../src/data/index.ts';
+import { providers, premium, budget, allPlans, regionsWithPlans, sortByMonthly } from '../src/data/index.ts';
 import { SITE } from '../src/config.ts';
 import {
   CYCLE_LABEL,
@@ -40,14 +40,14 @@ function providerSection(p: Provider, n: number): string {
   );
   if (p.refund) out.push(`- **退款政策**：${p.refund}`);
   if (from) out.push(`- **最低价格**：${from.label}/月起`);
-  out.push(`- **详细介绍**：[${p.short} VPS 套餐与评测](${url}/vps/${p.slug}/)`);
+  out.push(`- **详细介绍**：[${p.short} VPS 套餐详情](${url}/vps/${p.slug}/)`);
   out.push('');
   out.push('| 套餐 | CPU | 内存 | 硬盘 | 流量 | 带宽 | 线路 | 机房 | 价格 | 购买 |');
   out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const plan of p.plans) {
     const prices = plan.prices.map((x) => `${money(x)}/${CYCLE_LABEL[x.cycle]}`).join('<br>');
     out.push(
-      `| ${esc(plan.name)}${plan.promo ? ' 🔥' : ''} | ${plan.cpu} 核 | ${ramLabel(plan.ram)} | ${esc(plan.disk)} | ${esc(plan.traffic)} | ${esc(plan.bandwidth)} | ${esc(plan.routeNote ?? plan.routes.join('/'))} | ${esc(plan.locations.join('、'))} | ${prices} | [购买](${planLink(p, plan)}) |`,
+      `| ${esc(plan.name)}${plan.soldOut ? '（缺货）' : plan.promo ? ' 🔥' : ''} | ${plan.cpu} 核 | ${ramLabel(plan.ram)} | ${esc(plan.disk)} | ${esc(plan.traffic)} | ${esc(plan.bandwidth)} | ${esc(plan.routeNote ?? plan.routes.join('/'))} | ${esc(plan.locations.join('、'))} | ${prices} | [购买](${planLink(p, plan)}) |`,
     );
   }
   out.push('');
@@ -79,11 +79,25 @@ const cheapestTable = [
   }),
 ].join('\n');
 
+const link = (p: Provider) => `[${p.short}](${url}/vps/${p.slug}/)`;
+const names = (list: Provider[]) => list.map((p) => p.short).join('、');
+const hasRegion = (r: RegionSlug) => regionsWithPlans.includes(r);
+const giaProviders = premium.filter((p) => p.plans.some((x) => x.routes.includes('CN2 GIA')));
+const cmiProviders = premium.filter((p) => p.plans.some((x) => x.routes.includes('CMIN2') || x.routes.includes('CMI')));
+
+const howToChoose = [
+  `1. **建站（面向国内访客）**：香港 / 日本 / 美西 CN2 GIA，推荐 ${giaProviders.slice(0, 3).map(link).join('、')}。`,
+  `2. **移动宽带用户**：选 CMIN2 / CMI 线路，可以看看 ${cmiProviders.slice(0, 3).map(link).join('、')}。`,
+  `3. **低延迟业务**：香港 CN2 GIA / CMIN2${hasRegion('hong-kong') ? `，见 [香港 VPS 推荐](${url}/region/hong-kong/)` : ''}。`,
+  `4. **学习 Linux、开发测试**：${budget.map(link).join('、')} 年付特价套餐，见 [便宜 VPS 推荐](${url}/cheap/)。`,
+  `5. **大流量、备份**：美国普通线路大流量套餐${hasRegion('usa') ? `，见 [美国 VPS 推荐](${url}/region/usa/)` : ''}。`,
+].join('\n');
+
 const readme = `<!-- 本文件由 scripts/generate-readme.ts 根据 src/data 自动生成，请修改数据后运行 npm run readme -->
 
 # VPSTJ.COM - VPS推荐 | CN2 GIA VPS推荐与便宜VPS推荐（${year}）
 
-**[VPSTJ.COM](${url})**（VPS推荐）专注为大家推荐高性价比、CN2 GIA 高品质 VPS。本项目整理了 **${providers.length} 家** 口碑 VPS 商家、**${allPlans.length} 款** 在售套餐的配置、价格、机房与线路，包括搬瓦工（BandwagonHost）、DMIT、vps.hosting、LightLayer、VMISS、GreenCloudVPS、Gomami 等 **CN2 GIA / CMIN2 / 9929 高端线路 VPS**，以及 RackNerd、CloudCone 等 **便宜 VPS**，并附带官网购买链接。
+**[VPSTJ.COM](${url})**（VPS推荐）专注为大家推荐高性价比、CN2 GIA 高品质 VPS。本项目整理了 **${providers.length} 家** 口碑 VPS 商家、**${allPlans.length} 款** 在售套餐的配置、价格、机房与线路，包括 ${names(premium)} 等 **CN2 GIA / CMIN2 / 9929 高端线路 VPS**，以及 ${names(budget)} 等 **便宜 VPS**，并附带官网购买链接。
 
 🌐 网站地址：**${url}** ｜ 📅 数据更新：**${SITE.dataUpdated}** ｜ 价格以商家官网为准
 
@@ -134,23 +148,24 @@ ${budget.map((p, i) => providerSection(p, i + 1)).join('\n')}
 
 ## VPS 怎么选
 
-1. **建站（面向国内访客）**：香港 / 日本 / 美西 CN2 GIA，推荐 [搬瓦工](${url}/vps/bandwagonhost/)、[DMIT](${url}/vps/dmit/)。
-2. **低延迟业务**：香港 CN2 GIA / CMIN2，见 [香港 VPS 推荐](${url}/region/hong-kong/)。
-3. **学习 Linux、开发测试**：[RackNerd](${url}/vps/racknerd/)、[CloudCone](${url}/vps/cloudcone/) 年付特价套餐。
-4. **大流量、备份**：美国普通线路大流量套餐，见 [美国 VPS 推荐](${url}/region/usa/)。
+${howToChoose}
 
 ## 常见问题
 
 **VPS 推荐哪家好？**
-追求国内访问速度选 CN2 GIA 高端线路（搬瓦工、DMIT 等）；预算有限选 RackNerd、CloudCone 等年付便宜 VPS。
+
+追求国内访问速度选 CN2 GIA 高端线路（${names(giaProviders.slice(0, 3))} 等）；预算有限选 ${names(budget)} 等年付便宜 VPS。
 
 **这些 VPS 支持支付宝吗？**
+
 本站收录的大部分商家支持支付宝，部分还支持微信、PayPal、信用卡、USDT，详见上表。
 
 **通过本站链接购买会多花钱吗？**
+
 不会。链接中包含推广（AFF）参数，你支付的价格与直接访问官网完全一致，本站可能获得少量佣金用于维持运营。
 
 **价格不准确怎么办？**
+
 VPS 商家会不定期调价、上下架限量套餐，请以官网为准；欢迎提交 Issue 或 Pull Request 更新数据。
 
 ## 本地开发与部署
@@ -171,6 +186,7 @@ npm run readme       # 根据套餐数据重新生成 README.md
 1. 方式一（命令行）：\`npx wrangler login\` 登录后运行 \`npm run deploy\`。
 2. 方式二（Git 自动部署）：在 Cloudflare 控制台 **Workers & Pages → Create → Import a repository** 选择本仓库，构建命令填 \`npm run build\`，部署命令填 \`npx wrangler deploy\`。
 3. 绑定域名：在 \`wrangler.jsonc\` 中取消 \`routes\` 的注释（域名需托管在同一 Cloudflare 账号），或在控制台 Worker 的 **Settings → Domains & Routes** 中添加自定义域名。
+4. 只绑定主域名 \`vpstj.com\`；\`www.vpstj.com\` 在 **Rules → Redirect Rules** 中 301 跳转到主域名，避免重复收录。
 
 ### 更新套餐数据
 

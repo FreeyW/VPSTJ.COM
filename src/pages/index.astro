@@ -10,7 +10,7 @@ import { faqPage, itemList, organization, website } from '../lib/schema';
 import { SITE } from '../config';
 
 const year = SITE.dataUpdated.slice(0, 4);
-const title = `VPS推荐 ${year}：CN2 GIA 高端VPS与便宜VPS推荐、套餐对比 - VPSTJ.COM`;
+const title = `VPS推荐${year}：CN2 GIA高端VPS与便宜VPS对比 - VPSTJ.COM`;
 const description = SITE.description;
 
 const featured = allPlans.filter((p) => p.featured).sort(sortByMonthly).slice(0, 6);
@@ -50,7 +50,7 @@ const listSchema = itemList(
     <div class="container hero-inner">
       <div class="hero-copy">
         <p class="eyebrow">VPSTJ · VPS 推荐</p>
-        <h1>VPS推荐：<span class="hl">CN2 GIA 高端线路</span>与高性价比 VPS 精选</h1>
+        <h1><span class="nowrap">VPS推荐：</span><span class="hl nowrap">CN2 GIA 高端线路</span>与<span class="nowrap">高性价比 VPS 精选</span></h1>
         <p class="lead">
           收录 {providers.length} 家口碑商家、{allPlans.length} 款在售套餐，按线路、机房、价格横向对比。电信 CN2 GIA、移动 CMIN2、联通 9929 一目了然，帮你选到真正适合自己的 VPS。
         </p>
@@ -61,14 +61,14 @@ const listSchema = itemList(
         </div>
         <p class="updated small muted">数据更新：{SITE.dataUpdated} · 价格以官网为准</p>
       </div>
-      <div class="quick card" aria-label="快速选择">
+      <nav class="quick card" aria-label="30 秒快速选择">
         <p class="quick-title">30 秒快速选择</p>
         <a href="/plans/?route=CN2%20GIA" class="q"><span class="tag tag-gia">CN2 GIA</span><span>电信宽带 / 建站首选</span><i>→</i></a>
         <a href="/plans/?route=CMIN2" class="q"><span class="tag tag-cmi">CMIN2</span><span>移动宽带首选</span><i>→</i></a>
         <a href="/plans/?route=9929" class="q"><span class="tag tag-cu">9929</span><span>联通宽带首选</span><i>→</i></a>
         <a href="/cheap/" class="q"><span class="tag">普通线路</span><span>预算有限 / 学习测试</span><i>→</i></a>
         <a href="/region/hong-kong/" class="q"><span class="tag tag-gt">香港</span><span>延迟最低</span><i>→</i></a>
-      </div>
+      </nav>
     </div>
   </section>
 
@@ -133,7 +133,7 @@ const listSchema = itemList(
           <p>离你越近延迟越低，香港 / 日本适合低延迟业务，美国价格更低、流量更大</p>
         </div>
       </div>
-      <div class="regions grid grid-4">
+      <div class="regions">
         {
           regionsWithPlans.map((r) => (
             <a class="region card" href={`/region/${r}/`}>
@@ -183,6 +183,11 @@ const listSchema = itemList(
 </Base>
 
 <style>
+  .regions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
   .hero {
     padding: 56px 0 48px;
     background:

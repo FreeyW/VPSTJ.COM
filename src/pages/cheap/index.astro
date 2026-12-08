@@ -6,7 +6,7 @@ import PlanTable from '../../components/PlanTable.astro';
 import Faq from '../../components/Faq.astro';
 import { allPlans, budget, sortByMonthly } from '../../data';
 import type { FaqItem } from '../../data/types';
-import { monthlyUsd, bestPrice } from '../../lib/format';
+import { monthlyUsd, bestPrice, money, ramLabel } from '../../lib/format';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
 import { SITE } from '../../config';
 
@@ -22,16 +22,27 @@ const cheapPremium = allPlans
   .sort(sortByMonthly)
   .map((plan) => ({ plan, provider: plan.provider }));
 
-const title = `便宜VPS推荐 ${year}：年付10美元起高性价比VPS（RackNerd / CloudCone） | VPSTJ.COM`;
-const description = `${year} 年便宜 VPS 推荐：RackNerd、CloudCone 年付特价套餐汇总，1G 内存年付十几美元起，支持支付宝；另附高端商家的低价入门款，适合学习 Linux、建站与开发测试。`;
+// 从数据中取普通线路商家最便宜的年付套餐，避免标题与实际价格不符
+const annualOffers = allPlans
+  .filter((p) => p.provider.tier === 'budget' && !p.soldOut)
+  .flatMap((plan) => plan.prices.filter((x) => x.cycle === 'annual' && (x.currency ?? 'USD') === 'USD').map((price) => ({ plan, price })))
+  .sort((a, b) => a.price.amount - b.price.amount);
+const minAnnual = annualOffers[0];
+const minLabel = minAnnual ? money(minAnnual.price) : '';
+const budgetNames = budget.map((p) => p.short).join(' / ');
+
+const title = `便宜VPS推荐${year}：${minAnnual ? `年付${minLabel}起` : '年付特价'}高性价比VPS - VPSTJ`;
+const description = `${year} 年便宜 VPS 推荐：${budget.map((p) => p.short).join('、')} 年付特价套餐汇总，${minAnnual ? `${minAnnual.plan.provider.short} ${minAnnual.plan.name}（${ramLabel(minAnnual.plan.ram)} 内存）年付 ${minLabel} 起，` : ''}支持支付宝；另附高端商家的低价入门款。`;
 const crumbs = [
   { name: '首页', href: '/' },
-  { name: '便宜 VPS 推荐', href: path },
+  { name: '便宜VPS', href: path },
 ];
 const faq: FaqItem[] = [
   {
     q: '最便宜的 VPS 多少钱一年？',
-    a: '<p>RackNerd、CloudCone 等商家的年付特价套餐，1 核 1G 内存大约每年 10–20 美元，折合每月一美元多，是入门首选。具体价格见上方表格。</p>',
+    a: minAnnual
+      ? `<p>按本站 ${SITE.dataUpdated} 整理的数据，目前最便宜的年付套餐是 ${minAnnual.plan.provider.short} 的 <strong>${minAnnual.plan.name}</strong>（${minAnnual.plan.cpu} 核 / ${ramLabel(minAnnual.plan.ram)} / ${minAnnual.plan.disk}），${minLabel}/年，折合每月一美元多。${budgetNames} 的 1G 内存年付特价款大多在 15–25 美元/年，具体价格见上方表格。</p>`
+      : '<p>普通线路商家的 1G 内存年付特价款通常在 15–25 美元/年，具体价格见上方表格。</p>',
   },
   {
     q: '便宜 VPS 速度怎么样？',
@@ -39,7 +50,7 @@ const faq: FaqItem[] = [
   },
   {
     q: 'RackNerd 和 CloudCone 怎么选？',
-    a: '<p>RackNerd 机房多（洛杉矶、圣何塞、西雅图、纽约等），年付特价套餐种类丰富；CloudCone 只有洛杉矶机房，支持按小时计费、面板功能完善。两者都支持支付宝。</p>',
+    a: '<p>RackNerd 机房多（洛杉矶、圣何塞、西雅图、纽约等），年付特价套餐种类丰富；CloudCone 以洛杉矶机房为主（部分促销可选圣路易斯），支持按小时计费、面板功能完善。两者都支持支付宝。</p>',
   },
 ];
 ---
@@ -48,7 +59,7 @@ const faq: FaqItem[] = [
   title={title}
   description={description}
   path={path}
-  keywords="便宜VPS,便宜VPS推荐,年付VPS,高性价比VPS,RackNerd,CloudCone,10美元VPS,美国便宜VPS"
+  keywords="便宜VPS,便宜VPS推荐,年付VPS,高性价比VPS,RackNerd,CloudCone,美国便宜VPS,年付特价VPS"
   jsonLd={[
     webPage({ path, name: title, description, type: 'CollectionPage' }),
     breadcrumb(crumbs),

@@ -17,8 +17,8 @@ const where = plan.locations.length ? plan.locations.join('、') : plan.regions.
 <article class="card plan-card">
   <header>
     <a class="prov" href={`/vps/${provider.slug}/#plan-${plan.id}`}>{provider.short}</a>
-    <h3>{plan.name}</h3>
-    <RouteTags routes={plan.routes} promo={plan.promo} />
+    <h3><span class="sr-only">{provider.short} </span>{plan.name}</h3>
+    <RouteTags routes={plan.routes} promo={plan.promo} soldOut={plan.soldOut} />
   </header>
   <ul class="specs">
     <li><span>CPU</span><b>{plan.cpu} 核</b></li>

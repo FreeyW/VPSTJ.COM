@@ -7,12 +7,12 @@ import { premium, budget } from '../../data';
 import type { FaqItem } from '../../data/types';
 
 const path = '/guide/';
-const title = 'VPS 选购指南：CN2 GIA、CMIN2、9929 线路区别与 VPS 怎么选 | VPSTJ.COM';
+const title = 'VPS选购指南：CN2 GIA、CMIN2、9929线路区别 - VPSTJ';
 const description =
   '新手 VPS 选购指南：一文看懂 CN2 GIA、CN2 GT、CMIN2、9929、4837 与普通线路的区别，按电信/联通/移动和建站、开发等用途挑选 VPS，附线路测试方法与购买注意事项。';
 const crumbs = [
   { name: '首页', href: '/' },
-  { name: 'VPS 选购指南', href: path },
+  { name: '选购指南', href: path },
 ];
 
 const faq: FaqItem[] = [
@@ -209,6 +209,15 @@ const faq: FaqItem[] = [
   }
   .table-scroll {
     overflow-x: auto;
+  }
+  .table-scroll :global(table) {
+    min-width: 560px;
+  }
+  .table-scroll :global(th) {
+    white-space: nowrap;
+  }
+  .prose :global(h2:first-of-type) {
+    margin-top: 0;
   }
   .next {
     padding: 18px 20px;

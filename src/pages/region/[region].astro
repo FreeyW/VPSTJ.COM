@@ -6,7 +6,7 @@ import PlanTable from '../../components/PlanTable.astro';
 import ProviderCard from '../../components/ProviderCard.astro';
 import { allPlans, providers, regionsWithPlans, sortByMonthly } from '../../data';
 import type { RegionSlug } from '../../data/types';
-import { REGION_LABEL } from '../../lib/format';
+import { REGION_LABEL, sp } from '../../lib/format';
 import { breadcrumb, webPage } from '../../lib/schema';
 import { SITE } from '../../config';
 
@@ -40,11 +40,14 @@ const rows = allPlans
   .map((plan) => ({ plan, provider: plan.provider }));
 const provs = providers.filter((p) => p.plans.some((x) => x.regions.includes(region)));
 
-const title = `${name}VPS推荐 ${year}：${name}CN2 GIA与高性价比VPS套餐对比 | VPSTJ.COM`;
-const description = `${year} 年${name} VPS 推荐：汇总 ${provs.map((p) => p.short).join('、')} 共 ${rows.length} 款${name}机房 VPS 套餐，对比线路、配置与价格，附官网购买链接。`;
+const hasGia = rows.some((r) => r.plan.routes.includes('CN2 GIA'));
+const provNames = provs.map((p) => p.short);
+const provText = provNames.length > 4 ? `${provNames.slice(0, 4).join('、')} 等 ${provNames.length} 家商家` : provNames.join('、');
+const title = `${name}VPS推荐${year}：${hasGia ? 'CN2 GIA与' : ''}高性价比套餐对比 - VPSTJ`;
+const description = `${year} 年${name} VPS 推荐：汇总${/^[A-Za-z]/.test(provText) ? ' ' : ''}${sp(provText)}共 ${rows.length} 款${name}机房 VPS 套餐，对比线路、配置与价格，附官网购买链接。`;
 const crumbs = [
   { name: '首页', href: '/' },
-  { name: `${name} VPS`, href: path },
+  { name: `${name}VPS`, href: path },
 ];
 ---
 
@@ -52,7 +55,7 @@ const crumbs = [
   title={title}
   description={description}
   path={path}
-  keywords={`${name}VPS,${name}VPS推荐,${name}CN2 GIA,${name}服务器,便宜${name}VPS`}
+  keywords={`${name}VPS,${name}VPS推荐,${hasGia ? `${name}CN2 GIA,` : ''}${name}服务器,便宜${name}VPS`}
   jsonLd={[webPage({ path, name: title, description, type: 'CollectionPage' }), breadcrumb(crumbs)]}
 >
   <section class="page-hero">

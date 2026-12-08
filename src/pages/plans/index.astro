@@ -2,14 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PlanTable from '../../components/PlanTable.astro';
-import { allPlans, providers, regionsWithPlans, routesInUse, sortByMonthly } from '../../data';
+import { allPlans, providers, regionsInUse, routesInUse, sortByMonthly } from '../../data';
 import { REGION_LABEL } from '../../lib/format';
 import { breadcrumb, webPage } from '../../lib/schema';
 import { SITE } from '../../config';
 
 const path = '/plans/';
 const year = SITE.dataUpdated.slice(0, 4);
-const title = `VPS套餐对比 ${year}：${allPlans.length} 款 VPS 价格、配置、线路一览 | VPSTJ.COM`;
+const title = `VPS套餐对比${year}：价格、配置、线路一览 - VPSTJ`;
+const keywords = 'VPS套餐对比,VPS价格对比,CN2 GIA VPS价格,便宜VPS,VPS配置对比,VPS线路对比';
 const description = `横向对比 ${providers.length} 家商家共 ${allPlans.length} 款 VPS 套餐，可按 CN2 GIA / CMIN2 / 9929 / 普通线路、香港 / 日本 / 美国等机房和价格筛选排序，一键直达官网购买。`;
 const crumbs = [
   { name: '首页', href: '/' },
@@ -18,7 +19,7 @@ const crumbs = [
 const rows = [...allPlans].sort(sortByMonthly).map((plan) => ({ plan, provider: plan.provider }));
 ---
 
-<Base title={title} description={description} path={path} jsonLd={[webPage({ path, name: title, description, type: 'CollectionPage' }), breadcrumb(crumbs)]}>
+<Base title={title} description={description} keywords={keywords} path={path} jsonLd={[webPage({ path, name: title, description, type: 'CollectionPage' }), breadcrumb(crumbs)]}>
   <section class="page-hero">
     <div class="container">
       <Breadcrumbs items={crumbs} />
@@ -28,49 +29,52 @@ const rows = [...allPlans].sort(sortByMonthly).map((plan) => ({ plan, provider: 
   </section>
 
   <div class="container section-tight">
-    <form class="filters card" id="filters" aria-label="筛选套餐" onsubmit="return false">
-      <label>
-        <span>线路</span>
-        <select name="route">
-          <option value="">全部线路</option>
-          {routesInUse.map((r) => <option value={r}>{r}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>地区</span>
-        <select name="region">
-          <option value="">全部地区</option>
-          {regionsWithPlans.map((r) => <option value={r}>{REGION_LABEL[r]}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>商家</span>
-        <select name="provider">
-          <option value="">全部商家</option>
-          {providers.map((p) => <option value={p.slug}>{p.short}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>内存</span>
-        <select name="ram">
-          <option value="0">不限</option>
-          <option value="1024">≥ 1 GB</option>
-          <option value="2048">≥ 2 GB</option>
-          <option value="4096">≥ 4 GB</option>
-          <option value="8192">≥ 8 GB</option>
-        </select>
-      </label>
-      <label>
-        <span>排序</span>
-        <select name="sort">
-          <option value="price">月价从低到高</option>
-          <option value="price-desc">月价从高到低</option>
-          <option value="ram">内存从大到小</option>
-          <option value="cpu">CPU 从多到少</option>
-        </select>
-      </label>
-      <button type="reset" class="btn btn-ghost btn-sm">重置</button>
-    </form>
+    <h2 class="sr-only">筛选与对比</h2>
+    <div class="filter-bar">
+      <form class="filters card" id="filters" aria-label="筛选套餐" onsubmit="return false">
+        <label>
+          <span>线路</span>
+          <select name="route">
+            <option value="">全部线路</option>
+            {routesInUse.map((r) => <option value={r}>{r}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>地区</span>
+          <select name="region">
+            <option value="">全部地区</option>
+            {regionsInUse.map((r) => <option value={r}>{REGION_LABEL[r]}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>商家</span>
+          <select name="provider">
+            <option value="">全部商家</option>
+            {providers.map((p) => <option value={p.slug}>{p.short}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>内存</span>
+          <select name="ram">
+            <option value="0">不限</option>
+            <option value="1024">≥ 1 GB</option>
+            <option value="2048">≥ 2 GB</option>
+            <option value="4096">≥ 4 GB</option>
+            <option value="8192">≥ 8 GB</option>
+          </select>
+        </label>
+        <label>
+          <span>排序</span>
+          <select name="sort">
+            <option value="price">月价从低到高</option>
+            <option value="price-desc">月价从高到低</option>
+            <option value="ram">内存从大到小</option>
+            <option value="cpu">CPU 从多到少</option>
+          </select>
+        </label>
+        <button type="reset" class="btn btn-ghost btn-sm">重置</button>
+      </form>
+    </div>
     <p class="count small muted" aria-live="polite">共 <b id="count">{rows.length}</b> 款套餐</p>
     <PlanTable rows={rows} showProvider id="plans-table" caption="VPS 套餐对比表" />
     <p class="empty muted" id="empty" hidden>没有符合条件的套餐，试试放宽筛选条件。</p>
@@ -82,6 +86,7 @@ const rows = [...allPlans].sort(sortByMonthly).map((plan) => ({ plan, provider: 
   const tbody = document.querySelector<HTMLTableSectionElement>('#plans-table tbody');
   const countEl = document.getElementById('count');
   const emptyEl = document.getElementById('empty');
+  const tableWrap = document.querySelector<HTMLElement>('.plan-table-wrap');
 
   if (form && tbody) {
     const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
@@ -113,22 +118,25 @@ const rows = [...allPlans].sort(sortByMonthly).map((plan) => ({ plan, provider: 
       }
 
       const num = (tr: HTMLTableRowElement, k: string) => Number(tr.dataset[k] ?? 0);
-      const sorted = [...rows].sort((a, b) => {
+      const out = (tr: HTMLTableRowElement) => (tr.dataset.soldout ? 1 : 0);
+      const sorted = [...rows].sort((a, b) => out(a) - out(b) || compare(a, b));
+      function compare(a: HTMLTableRowElement, b: HTMLTableRowElement) {
         switch (sort) {
           case 'price-desc':
-            return num(b, 'monthly') - num(a, 'monthly');
+            return num(b, 'monthly') - num(a, 'monthly') || num(b, 'ram') - num(a, 'ram');
           case 'ram':
             return num(b, 'ram') - num(a, 'ram') || num(a, 'monthly') - num(b, 'monthly');
           case 'cpu':
             return num(b, 'cpu') - num(a, 'cpu') || num(a, 'monthly') - num(b, 'monthly');
           default:
-            return num(a, 'monthly') - num(b, 'monthly');
+            return num(a, 'monthly') - num(b, 'monthly') || num(b, 'ram') - num(a, 'ram');
         }
-      });
+      }
       tbody.append(...sorted);
 
       if (countEl) countEl.textContent = String(shown);
       if (emptyEl) emptyEl.hidden = shown > 0;
+      if (tableWrap) tableWrap.hidden = shown === 0;
 
       const q = new URLSearchParams();
       if (route) q.set('route', route);
@@ -147,16 +155,20 @@ const rows = [...allPlans].sort(sortByMonthly).map((plan) => ({ plan, provider: 
 </script>
 
 <style>
+  .filter-bar {
+    position: sticky;
+    top: 64px;
+    z-index: 5;
+    background: var(--bg);
+    padding: 8px 0 12px;
+    margin-top: -8px;
+  }
   .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     align-items: end;
     padding: 16px;
-    margin-bottom: 12px;
-    position: sticky;
-    top: 72px;
-    z-index: 5;
   }
   .filters label {
     display: flex;
@@ -191,8 +203,10 @@ const rows = [...allPlans].sort(sortByMonthly).map((plan) => ({ plan, provider: 
     padding: 30px;
   }
   @media (max-width: 760px) {
-    .filters {
+    .filter-bar {
       position: static;
+      padding: 0 0 12px;
+      margin-top: 0;
     }
     .filters label {
       flex: 1 1 calc(50% - 12px);

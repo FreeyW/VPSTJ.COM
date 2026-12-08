@@ -11,11 +11,13 @@ import { SITE } from '../../config';
 
 const path = '/cn2-gia/';
 const year = SITE.dataUpdated.slice(0, 4);
-const title = `CN2 GIA VPS推荐 ${year}：三网优化、CMIN2、9929 高端线路VPS对比 | VPSTJ.COM`;
-const description = `${year} 年 CN2 GIA VPS 推荐：对比搬瓦工、DMIT、LightLayer、VMISS、Gomami 等商家的 CN2 GIA / CMIN2 / 9929 精品线路套餐，香港、日本、美国机房价格与配置一览，适合建站和对速度要求高的用户。`;
+const title = `CN2 GIA VPS推荐${year}：高端线路VPS对比 - VPSTJ`;
+const premiumNames = premium.map((p) => p.short).join('、');
+const restPremium = premium.filter((p) => p.slug !== 'bandwagonhost' && p.slug !== 'dmit');
+const description = `${year} 年 CN2 GIA VPS 推荐：对比${premiumNames}等商家的 CN2 GIA / CMIN2 / 9929 精品线路套餐，香港、日本、美国机房价格与配置一览，适合建站和对速度要求高的用户。`;
 const crumbs = [
   { name: '首页', href: '/' },
-  { name: 'CN2 GIA VPS 推荐', href: path },
+  { name: 'CN2 GIA VPS', href: path },
 ];
 const premiumRoutes = ['CN2 GIA', 'CMIN2', '9929'];
 const rows = allPlans
@@ -26,7 +28,7 @@ const rows = allPlans
 const faq: FaqItem[] = [
   {
     q: 'CN2 GIA VPS 哪家好？',
-    a: '<p>老牌稳定首选 <a href="/vps/bandwagonhost/">搬瓦工</a>（洛杉矶 CN2 GIA-E、香港 CN2 GIA），追求高性能与多机房选 <a href="/vps/dmit/">DMIT</a>；想要香港 / 日本三网精品线路可以看看 LightLayer、VMISS、Gomami 等商家。</p>',
+    a: `<p>老牌稳定首选 <a href="/vps/bandwagonhost/">搬瓦工</a>（洛杉矶 CN2 GIA-E、香港 CN2 GIA），追求高性能与多机房选 <a href="/vps/dmit/">DMIT</a>；想要更低价格的香港 / 日本 / 美西优化线路可以看看 ${restPremium.map((p) => `<a href="/vps/${p.slug}/">${p.short}</a>`).join('、')}。</p>`,
   },
   {
     q: 'CN2 GIA VPS 一般多少钱？',

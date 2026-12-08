@@ -15,6 +15,7 @@ export type Currency = 'USD' | 'CNY' | 'HKD' | 'EUR';
 /** 用于筛选的线路标签 */
 export type RouteTag =
   | 'CN2 GIA'
+  | 'CN2'
   | 'CN2 GT'
   | 'CMIN2'
   | '9929'
@@ -74,6 +75,8 @@ export interface Plan {
   url?: string;
   /** 限量 / 促销套餐 */
   promo?: boolean;
+  /** 目前缺货（仍展示，供补货时参考） */
+  soldOut?: boolean;
   /** 首页精选 */
   featured?: boolean;
   note?: string;
@@ -130,4 +133,6 @@ export interface Provider {
   plans: Plan[];
   /** 排序权重，越小越靠前 */
   order: number;
+  /** 草稿：数据未整理完成，不生成页面、不出现在任何列表 */
+  draft?: boolean;
 }

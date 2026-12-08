@@ -19,13 +19,13 @@ const vpshosting: Provider = {
     '老牌网络运营商 xTom 旗下 VPS 品牌，东京 / 新加坡 / 法兰克福 Performance 系列三网 CN2 GIA + 9929 + CMIN2，圣何塞 CN2 GIA + 9929 月付 €8.95 起，展示价即续费价。',
   intro: [
     'V.PS 是老牌网络服务商 <strong>xTom</strong>（2012 年创立于德国杜塞尔多夫，拥有自有 ASN 与骨干网）旗下的 KVM VPS 品牌，由爱沙尼亚 xTom OÜ 运营，客户中心位于 vps.hosting。机房覆盖东京、大阪、新加坡、香港、圣何塞、法兰克福、阿姆斯特丹、伦敦、悉尼等地，全部以欧元计价。',
-    '面向中国大陆用户的重点是 <strong>Performance KVM</strong> 系列：东京 Gen 2、新加坡、法兰克福均接入电信 CTGNet / CN2 GIA、联通 9929 和移动 CMIN2 三网高端回程，官方博客有明确说明；<strong>圣何塞 Cloud KVM</strong> 则提供电信 CN2 GIA + 联通 9929，月付不到 10 欧元，是性价比很高的美西优化线路。',
+    '面向中国大陆用户的重点是 <strong>Performance KVM</strong> 系列：东京 Gen 2、新加坡接入电信 CTGNet / CN2 GIA、联通 9929 和移动 CMIN2 三网高端回程（官方博客有明确说明），法兰克福 Performance 官网产品页同样标注三网优化；<strong>圣何塞 Cloud KVM</strong> 则提供电信 CN2 GIA + 联通 9929，月付不到 10 欧元，是性价比很高的美西优化线路。',
     '东京软银、香港、大阪 IIJ 等 Cloud / Edge 系列价格更低，但并非 CN2 线路，更适合海外业务。V.PS 官方承诺“展示价即续费价”，并提供各机房 Looking Glass，下单前可以先测试。',
   ],
   tags: ['三网 CN2 GIA + 9929 + CMIN2', '自有网络', '展示价即续费价', 'Looking Glass 可测', '支付宝 / PayPal'],
   bestFor: '追求亚洲低延迟与网络品质的用户',
   pros: [
-    '东京、新加坡、法兰克福 Performance 为三网高端回程，官方明确承诺',
+    '东京、新加坡、法兰克福 Performance 为三网高端回程，官方明确标注',
     '母公司 xTom 为自有 ASN 的老牌运营商，稳定可靠',
     '圣何塞 CN2 GIA + 9929 月付 €8.95 起，性价比高',
     '端口大、流量足，Performance 系列超额限速不停机并带备份',
@@ -47,8 +47,8 @@ const vpshosting: Provider = {
     { location: '日本大阪 · Edge KVM', route: 'IIJ' },
     { location: '阿姆斯特丹 / 法兰克福 / 伦敦 · Cloud KVM', route: '国际 BGP', note: '面向欧洲业务' },
   ],
-  payment: ['支付宝', 'PayPal', '信用卡', '银行转账'],
-  refund: '下单 14 天内可提交工单退款，每个账户限一次；已用流量超过 10 GB、更换过 IP、续费订单与闪购特价等情况不退。',
+  payment: ['PayPal', '信用卡', '支付宝（部分地区）', '银行转账'],
+  refund: '下单 14 天内可提交工单退款，每个账户限一次；已用流量超过 10 GB、更换过 IP、续费订单与闪购特价等情况不退；银行转账和加密货币付款不退款。',
   perks: ['每台含 1 个 IPv4 + 1 个 IPv6', '展示价即续费价', 'Performance 系列含 2 个备份槽位，超额限速不停机', '提供各机房 Looking Glass 测试'],
   faq: [
     {
@@ -131,7 +131,7 @@ const vpshosting: Provider = {
       routes: ['CN2 GIA', '9929', 'CMIN2'],
       routeNote: TRI,
       url: cart('tokyo-performance-kvm-vps'),
-      note: '超额限速不停机，含 2 个备份槽位。',
+      note: '超额限速不停机，含 2 个备份槽位；据第三方反馈月付首单另收约 €50 开通费，季付及以上免，以购物车为准。',
     },
     {
       id: 'nrt-flow-gen2',
@@ -149,6 +149,7 @@ const vpshosting: Provider = {
       routes: ['CN2 GIA', '9929', 'CMIN2'],
       routeNote: TRI,
       url: cart('tokyo-performance-kvm-vps'),
+      note: '月付首单可能另收开通费，季付及以上免，以购物车为准。',
     },
     {
       id: 'sin-explorer',
@@ -184,8 +185,7 @@ const vpshosting: Provider = {
       routes: ['CN2 GIA', '9929', 'CMIN2'],
       routeNote: '三网优化：电信 CTGNet + 联通 9929 + 移动 CMIN2',
       url: cart('performance-kvm-vps'),
-      featured: true,
-      note: '欧洲少见的三网优化线路，延迟比亚洲机房高，但价格便宜很多。',
+      note: '欧洲少见的三网优化线路，延迟比亚洲机房高，但价格便宜很多；经常缺货。',
     },
     {
       id: 'nrt-starter',

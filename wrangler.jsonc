@@ -12,9 +12,9 @@
   "observability": {
     "enabled": true
   }
-  // 绑定自定义域名（需先把 vpstj.com 托管到同一个 Cloudflare 账号），取消注释即可：
+  // 绑定自定义域名（需先把 vpstj.com 托管到同一个 Cloudflare 账号），取消注释即可。
+  // 只绑定主域名；www 请在 Cloudflare 控制台 Rules → Redirect Rules 中 301 跳转到 https://vpstj.com，避免重复收录。
   // ,"routes": [
-  //   { "pattern": "vpstj.com", "custom_domain": true },
-  //   { "pattern": "www.vpstj.com", "custom_domain": true }
+  //   { "pattern": "vpstj.com", "custom_domain": true }
   // ]
 }

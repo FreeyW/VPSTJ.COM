@@ -3,14 +3,29 @@ import type { FaqItem } from '../data/types';
 
 const abs = (path: string) => new URL(path, SITE.url).href;
 
+const logo = {
+  '@type': 'ImageObject',
+  url: abs('/icon-512.png'),
+  width: 512,
+  height: 512,
+};
+
+/** 内联的发布者信息（部分搜索引擎不解析 @id 引用，故直接内联） */
+const publisher = {
+  '@type': 'Organization',
+  name: SITE.name,
+  url: `${SITE.url}/`,
+  logo,
+};
+
 export const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${SITE.url}/#organization`,
-  name: 'VPSTJ.COM',
-  alternateName: 'VPS推荐',
+  name: SITE.name,
+  alternateName: ['VPSTJ.COM', 'VPS推荐'],
   url: `${SITE.url}/`,
-  logo: abs('/apple-touch-icon.png'),
+  logo,
   sameAs: [SITE.github],
 };
 
@@ -18,8 +33,8 @@ export const website = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': `${SITE.url}/#website`,
-  name: SITE.title,
-  alternateName: ['VPSTJ', 'VPS推荐'],
+  name: SITE.name,
+  alternateName: ['VPSTJ.COM', 'VPS推荐'],
   url: `${SITE.url}/`,
   inLanguage: SITE.lang,
   description: SITE.description,
@@ -62,7 +77,7 @@ export function webPage(opts: { path: string; name: string; description: string;
     name: opts.name,
     description: opts.description,
     inLanguage: SITE.lang,
-    isPartOf: { '@id': `${SITE.url}/#website` },
+    isPartOf: { '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, url: `${SITE.url}/` },
     dateModified: SITE.dataUpdated,
   };
 }
@@ -78,8 +93,8 @@ export function article(opts: { path: string; headline: string; description: str
     inLanguage: SITE.lang,
     datePublished: opts.published,
     dateModified: SITE.dataUpdated,
-    author: { '@id': `${SITE.url}/#organization` },
-    publisher: { '@id': `${SITE.url}/#organization` },
+    author: publisher,
+    publisher,
     image: abs('/og.png'),
   };
 }

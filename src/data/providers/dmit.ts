@@ -17,7 +17,7 @@ const dmit: Provider = {
   intro: [
     'DMIT 是一家美国 VPS 服务商（中文圈昵称“大妈”），拥有自己的 <strong>AS54574</strong> 网络，主打洛杉矶、香港、东京三地的中国大陆优化线路，硬件采用 AMD EPYC 平台，以线路稳定、不超售著称。',
     '产品按线路分为三大系列：<strong>Premium（Pro）</strong>为三网回程 CN2 GIA，适合电信用户和建站；<strong>Eyeball（EB）</strong>主要走联通 9929 与移动 CMIN2，同价位流量和带宽更多，适合联通、移动用户；<strong>Tier 1（T1）</strong>为国际 BGP，没有大陆优化但价格最低。套餐名里的 AS3 / AN5 代表不同代际的硬件平台。',
-    'DMIT 的洛杉矶套餐端口最高可达 10 Gbps，超量后限速不停机；面板支持自助更换 IP。缺点是价格偏高、热门套餐经常缺货，2026 年也经历了几次新购涨价（老用户续费不受影响）。',
+    'DMIT 的洛杉矶套餐端口最高可达 10 Gbps，超量后限速不停机；面板支持自助更换 IP。缺点是价格偏高、热门套餐经常缺货，2026 年也经历了几次新购涨价（老用户续费原价不变）。',
   ],
   tags: ['CN2 GIA', '9929 + CMIN2', '大带宽', '自助换 IP', '支付宝付款'],
   bestFor: '追求线路质量与大带宽的进阶用户',
@@ -43,11 +43,11 @@ const dmit: Provider = {
     { location: '香港 / 东京 · Tier 1 (T1)', route: '国际 BGP', note: '年付 $36.9 起' },
   ],
   payment: ['支付宝', 'PayPal', '信用卡'],
-  refund: '新购 3 天内且流量使用不超过 30 GB 可全额退款；30 天内可按剩余价值部分退款；续费、余额充值不适用，以官方 TOS 为准。',
+  refund: '新购 3 天内且流量使用不超过 30 GB 可全额退款；30 天内可按剩余时间或剩余流量部分退款；退回原支付渠道会扣除手续费（支付宝、退回账户余额免手续费）；以“网络不够好”或 IP 归属地为由不予退款。以官方条款为准。',
   perks: [
     'Pro / EB 系列可在面板自助免费更换 IP（有时间间隔等条件）',
     '洛杉矶套餐超量限速不停机',
-    '老用户续费价格不随新购涨价',
+    '老用户续费价格不随新购涨价（2026 年 12 月起，仍使用旧 154.x 段 IP 的续费每个 IPv4 加收 $1/月，可在面板免费换成 DMIT 自有 IP 避免）',
   ],
   coupons: [
     { code: 'LAX-EB-LAUNCH-NON-MONTHLY-RECURRING-20OFF', desc: '洛杉矶 Eyeball 非月付循环 8 折（可能失效）' },
@@ -124,14 +124,14 @@ const dmit: Provider = {
       bandwidth: '2 Gbps',
       traffic: '1.5 TB/月',
       ip: '1 IPv4 + IPv6',
-      prices: [{ cycle: 'monthly', amount: 10.9 }],
+      prices: [{ cycle: 'monthly', amount: 11.9 }],
       regions: ['usa'],
       locations: ['美国洛杉矶'],
       routes: ['9929', 'CMIN2'],
       routeNote: '联通 9929 + 移动 CMIN2',
       pid: '259',
       featured: true,
-      note: '同价位比 Pro 流量、带宽更多，联通 / 移动用户优选。',
+      note: '同价位比 Pro 流量、带宽更多，联通 / 移动用户优选；2026 年 11 月下旬新购价由 $10.9 上调至 $11.9。',
     },
     {
       id: 'lax-as3-eb-pocket',
@@ -149,6 +149,7 @@ const dmit: Provider = {
       routes: ['9929', 'CMIN2'],
       routeNote: '联通 9929 + 移动 CMIN2',
       pid: '260',
+      note: '2026 年 11 月下旬 DMIT 新购整体涨价，此价格可能已上调，以官网为准。',
     },
     {
       id: 'lax-as3-eb-starter',
@@ -166,6 +167,7 @@ const dmit: Provider = {
       routes: ['9929', 'CMIN2'],
       routeNote: '联通 9929 + 移动 CMIN2',
       pid: '261',
+      note: '2026 年 11 月下旬 DMIT 新购整体涨价，此价格可能已上调，以官网为准。',
     },
     {
       id: 'hkg-as3-pro-tiny',

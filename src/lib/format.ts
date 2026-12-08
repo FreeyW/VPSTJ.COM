@@ -9,15 +9,6 @@ export const CYCLE_LABEL: Record<Cycle, string> = {
   triennial: '三年付',
 };
 
-export const CYCLE_SHORT: Record<Cycle, string> = {
-  monthly: '月',
-  quarterly: '季',
-  semiannual: '半年',
-  annual: '年',
-  biennial: '两年',
-  triennial: '三年',
-};
-
 export const CYCLE_MONTHS: Record<Cycle, number> = {
   monthly: 1,
   quarterly: 3,
@@ -48,11 +39,7 @@ export function money(p: Price): string {
   return `${sym}${n}`;
 }
 
-export function priceLabel(p: Price): string {
-  return `${money(p)}/${CYCLE_SHORT[p.cycle]}`;
-}
-
-/** 粗略汇率（仅用于跨币种排序比较，展示仍用原币种） */
+/** 粗略汇率（2026-12，仅用于跨币种排序比较，展示仍用原币种） */
 const USD_RATE = { USD: 1, EUR: 1.16, CNY: 0.14, HKD: 0.128 } as const;
 
 /** 月均价格（原币种） */
@@ -70,11 +57,6 @@ export function bestPrice(plan: Plan): Price {
   return [...plan.prices].sort((a, b) => monthlyUsd(a) - monthlyUsd(b))[0];
 }
 
-/** 套餐的主展示价格：优先展示最短周期（门槛最低），促销年付套餐展示年付 */
-export function primaryPrice(plan: Plan): Price {
-  return plan.prices[0];
-}
-
 export function monthlyLabel(plan: Plan): string {
   const p = bestPrice(plan);
   const sym = CURRENCY_SYMBOL[p.currency ?? 'USD'];
@@ -85,7 +67,7 @@ export function monthlyLabel(plan: Plan): string {
 export function ramLabel(mb: number): string {
   if (mb < 1024) return `${mb} MB`;
   const gb = mb / 1024;
-  return `${Number.isInteger(gb) ? gb : gb.toFixed(1)} GB`;
+  return `${Number.isInteger(gb) ? gb : +gb.toFixed(2)} GB`;
 }
 
 /** 生成套餐购买链接（带 AFF） */
@@ -97,7 +79,10 @@ export function planLink(provider: Provider, plan: Plan): string {
 
 /** 商家最低月均价格 */
 export function providerFrom(provider: Provider): { plan: Plan; label: string } | undefined {
-  const sorted = [...provider.plans].sort((a, b) => monthlyUsd(bestPrice(a)) - monthlyUsd(bestPrice(b)));
+  const available = provider.plans.filter((p) => !p.soldOut);
+  const sorted = [...(available.length ? available : provider.plans)].sort(
+    (a, b) => monthlyUsd(bestPrice(a)) - monthlyUsd(bestPrice(b)),
+  );
   const plan = sorted[0];
   if (!plan) return undefined;
   return { plan, label: monthlyLabel(plan) };
@@ -113,6 +98,7 @@ export function routeClass(tag: RouteTag): string {
     case '9929':
     case '4837':
       return 'tag-cu';
+    case 'CN2':
     case 'CN2 GT':
       return 'tag-gt';
     default:
@@ -120,6 +106,7 @@ export function routeClass(tag: RouteTag): string {
   }
 }
 
-export function specLine(plan: Plan): string {
-  return `${plan.cpu}核 / ${ramLabel(plan.ram)} / ${plan.disk} / ${plan.traffic}`;
+/** 拉丁字母结尾的名称与中文之间补一个空格，例如 “CloudCone 优缺点” */
+export function sp(name: string): string {
+  return /[A-Za-z0-9)）.]$/.test(name) ? `${name} ` : name;
 }

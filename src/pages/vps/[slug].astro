@@ -6,10 +6,10 @@ import PlanTable from '../../components/PlanTable.astro';
 import ProviderCard from '../../components/ProviderCard.astro';
 import Faq from '../../components/Faq.astro';
 import AffLink from '../../components/AffLink.astro';
-import { providers, sortByMonthly } from '../../data';
+import { providers, regionsWithPlans, sortByMonthly } from '../../data';
 import type { FaqItem, Plan, Provider, RegionSlug, RouteTag } from '../../data/types';
-import { CYCLE_LABEL, REGION_LABEL, bestPrice, money, monthlyLabel, planLink, providerFrom, ramLabel, routeClass } from '../../lib/format';
-import { breadcrumb, faqPage, webPage } from '../../lib/schema';
+import { CYCLE_LABEL, REGION_LABEL, bestPrice, money, monthlyLabel, planLink, providerFrom, ramLabel, routeClass, sp } from '../../lib/format';
+import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
 import { SITE } from '../../config';
 
 export const getStaticPaths = (() => providers.map((provider) => ({ params: { slug: provider.slug }, props: { provider } }))) satisfies GetStaticPaths;
@@ -26,16 +26,21 @@ const routes = [...new Set(p.plans.flatMap((x) => x.routes))] as RouteTag[];
 const regions = [...new Set(p.plans.flatMap((x) => x.regions))].filter((r) => r !== 'other') as RegionSlug[];
 const tierLabel = p.tier === 'premium' ? 'CN2 高端线路' : '普通线路 / 高性价比';
 
-const title = `${p.short}VPS推荐 ${year}：${p.short}套餐价格、机房线路与优惠码 | VPSTJ.COM`;
-const description = `${p.name} 最新 VPS 套餐汇总（${year}年${month}月）：共 ${p.plans.length} 款套餐，${from ? `低至 ${from.label}/月，` : ''}覆盖${regions.map((r) => REGION_LABEL[r]).join('、')}机房，${routes.join(' / ')} 线路。附配置、价格、付款方式、退款政策与购买链接。`;
+const S = sp(p.short);
+const hasCoupons = Boolean(p.coupons?.length);
+const title = `${S}VPS推荐${year}：套餐价格、机房线路${hasCoupons ? '与优惠码' : ''} - VPSTJ`;
+const regionText = regions.length > 4 ? `${regions.slice(0, 4).map((r) => REGION_LABEL[r]).join('、')}等` : regions.map((r) => REGION_LABEL[r]).join('、');
+const premiumRoutes = routes.filter((r) => r !== '普通线路');
+const routeText = premiumRoutes.length ? `${premiumRoutes.slice(0, 4).join(' / ')} 线路` : '普通国际线路';
+const fullDescription = `${p.name} 最新 VPS 套餐汇总（${year}年${month}月）：共 ${p.plans.length} 款套餐，${from ? `低至 ${from.label}/月，` : ''}覆盖${regionText}机房，${routeText}。附配置、价格、付款方式与购买链接。`;
+const description = fullDescription.length > 150 ? `${fullDescription.slice(0, 149)}…` : fullDescription;
 const keywords = [
   `${p.short}`,
-  `${p.short}VPS`,
-  `${p.short}套餐`,
-  `${p.short}优惠码`,
-  `${p.short}官网`,
-  `${p.short}测评`,
-  ...routes.map((r) => `${p.short} ${r}`),
+  `${S}VPS`,
+  `${S}套餐`,
+  `${S}官网`,
+  ...(hasCoupons ? [`${S}优惠码`] : []),
+  ...premiumRoutes.map((r) => `${p.short} ${r}`),
 ].join(',');
 
 const crumbs = [
@@ -74,29 +79,15 @@ if (p.refund) {
 }
 const faq = [...(p.faq ?? []), ...autoFaq];
 
-const others = providers.filter((x) => x.slug !== p.slug && x.tier === p.tier).slice(0, 3);
+const others = providers.filter((x) => x.slug !== p.slug && x.tier === p.tier);
 const otherTier = providers.filter((x) => x.tier !== p.tier).slice(0, 1);
+const related = [...others.slice(0, 2), ...otherTier];
+const regionLinks = new Set<RegionSlug>(regionsWithPlans);
 
-const products = p.plans.map((plan) => {
-  const price = plan.prices[0];
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: `${p.short} ${plan.name}`,
-    category: 'VPS 云服务器',
-    brand: { '@type': 'Brand', name: p.short },
-    description: `${plan.line}：${plan.cpu} 核 CPU，${ramLabel(plan.ram)} 内存，${plan.disk}，${plan.traffic}，${plan.bandwidth}，${plan.routeNote ?? plan.routes.join('/')}，${plan.locations.join('、')}`,
-    url: `${SITE.url}${path}#plan-${plan.id}`,
-    offers: {
-      '@type': 'Offer',
-      price: price.amount.toFixed(2),
-      priceCurrency: price.currency ?? 'USD',
-      availability: 'https://schema.org/InStock',
-      url: `${SITE.url}${path}#plan-${plan.id}`,
-      description: CYCLE_LABEL[price.cycle],
-    },
-  };
-});
+const planList = itemList(
+  `${p.short} VPS 套餐`,
+  p.plans.map((plan) => ({ name: `${p.short} ${plan.name}`, url: `${path}#plan-${plan.id}` })),
+);
 ---
 
 <Base
@@ -104,7 +95,7 @@ const products = p.plans.map((plan) => {
   description={description}
   path={path}
   keywords={keywords}
-  jsonLd={[webPage({ path, name: title, description }), breadcrumb(crumbs), faqPage(faq), ...products]}
+  jsonLd={[webPage({ path, name: title, description }), breadcrumb(crumbs), planList, faqPage(faq)]}
 >
   <section class="page-hero">
     <div class="container">
@@ -116,7 +107,7 @@ const products = p.plans.map((plan) => {
           <p class="lead">{p.summary}</p>
           <div class="tags hero-tags">
             {routes.map((r) => <span class={`tag ${routeClass(r)}`}>{r}</span>)}
-            {p.tags.map((t) => <span class="tag">{t}</span>)}
+            {p.tags.filter((t) => !routes.includes(t as RouteTag)).map((t) => <span class="tag">{t}</span>)}
           </div>
           <div class="hero-cta">
             <AffLink href={p.aff} class="btn btn-primary">访问 {p.short} 官网 ↗</AffLink>
@@ -135,7 +126,10 @@ const products = p.plans.map((plan) => {
           {p.company && (<div><dt>公司</dt><dd>{p.company}</dd></div>)}
           {p.founded && (<div><dt>成立</dt><dd>{p.founded}</dd></div>)}
           {p.virtualization && (<div><dt>虚拟化</dt><dd>{p.virtualization}</dd></div>)}
-          <div><dt>机房</dt><dd>{regions.map((r) => REGION_LABEL[r]).join('、')}</dd></div>
+          <div>
+            <dt>机房</dt>
+            <dd class="region-links">{regions.map((r, i) => <>{i > 0 && '、'}{regionLinks.has(r) ? <a href={`/region/${r}/`}>{REGION_LABEL[r]}</a> : REGION_LABEL[r]}</>)}</dd>
+          </div>
           <div><dt>付款</dt><dd>{p.payment.join('、')}</dd></div>
           <div><dt>适合</dt><dd>{p.bestFor}</dd></div>
         </dl>
@@ -157,8 +151,8 @@ const products = p.plans.map((plan) => {
     <section id="plans" class="section-tight">
       <div class="section-head">
         <div>
-          <h2>{p.short}套餐与价格</h2>
-          <p>共 {p.plans.length} 款套餐，点击“购买”直达官网下单页。价格整理于 {SITE.dataUpdated}，以官网为准。</p>
+          <h2>{S}套餐与价格</h2>
+          <p>共 {p.plans.length} 款套餐，点击“购买”直达官网下单页。价格整理于 {SITE.dataUpdated}，以官网为准。线路怎么选见<a href="/guide/">选购指南</a>。</p>
         </div>
       </div>
       {
@@ -179,7 +173,7 @@ const products = p.plans.map((plan) => {
     <div class="two-col">
       <div>
         <section id="intro" class="section-tight prose">
-          <h2>{p.short}商家介绍</h2>
+          <h2>{S}商家介绍</h2>
           {p.intro.map((para) => <p set:html={para} />)}
           {p.perks && p.perks.length > 0 && (
             <>
@@ -190,7 +184,7 @@ const products = p.plans.map((plan) => {
         </section>
 
         <section id="proscons" class="section-tight">
-          <h2>{p.short}优缺点</h2>
+          <h2>{S}优缺点</h2>
           <div class="pc">
             <div class="card pros">
               <h3>优点</h3>
@@ -204,7 +198,7 @@ const products = p.plans.map((plan) => {
         </section>
 
         <section id="datacenters" class="section-tight">
-          <h2>{p.short}机房与线路</h2>
+          <h2>{S}机房与线路</h2>
           <div class="table-wrap">
             <table class="dc">
               <thead><tr><th>机房</th><th>线路</th><th>说明</th></tr></thead>
@@ -226,17 +220,18 @@ const products = p.plans.map((plan) => {
         {
           p.coupons && p.coupons.length > 0 && (
             <section id="coupons" class="section-tight">
-              <h2>{p.short}优惠码</h2>
+              <h2>{S}优惠码</h2>
               <div class="coupons">
                 {p.coupons.map((c) => (
                   <div class="coupon card">
                     <code>{c.code}</code>
                     <span class="muted small">{c.desc}</span>
-                    <button type="button" class="btn btn-ghost btn-sm copy" data-code={c.code}>复制</button>
+                    <button type="button" class="btn btn-ghost btn-sm copy" data-code={c.code} aria-label={`复制优惠码 ${c.code}`}>复制</button>
                   </div>
                 ))}
               </div>
               <p class="small muted">优惠码可能随时失效，以结账页面实际折扣为准。</p>
+              <p class="sr-only" id="copy-status" aria-live="polite"></p>
             </section>
           )
         }
@@ -265,23 +260,46 @@ const products = p.plans.map((plan) => {
         <a href={p.tier === 'premium' ? '/cn2-gia/' : '/cheap/'}>查看全部 →</a>
       </div>
       <div class="grid grid-3">
-        {[...others, ...otherTier].slice(0, 3).map((x) => <ProviderCard provider={x} />)}
+        {related.map((x) => <ProviderCard provider={x} />)}
       </div>
     </section>
   </div>
 </Base>
 
 <script>
+  const status = document.getElementById('copy-status');
+  const fallbackCopy = (text: string) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  };
   document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((btn) => {
+    let timer: number | undefined;
     btn.addEventListener('click', async () => {
       const code = btn.dataset.code ?? '';
+      let ok = false;
       try {
         await navigator.clipboard.writeText(code);
-        btn.textContent = '已复制';
+        ok = true;
       } catch {
-        btn.textContent = code;
+        ok = fallbackCopy(code);
       }
-      setTimeout(() => (btn.textContent = '复制'), 2000);
+      btn.textContent = ok ? '已复制' : '复制失败';
+      if (status) status.textContent = ok ? `已复制优惠码 ${code}` : `复制失败，请手动复制 ${code}`;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => (btn.textContent = '复制'), 2000);
     });
   });
 </script>
@@ -319,6 +337,11 @@ const products = p.plans.map((plan) => {
   .facts dd {
     margin: 0;
     color: var(--text);
+  }
+  .region-links a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
   .facts .from {
     padding-bottom: 10px;
@@ -417,7 +440,7 @@ const products = p.plans.map((plan) => {
     margin-top: 0;
   }
   .two-col .section-tight {
-    padding: 28px 0;
+    padding-block: 28px;
   }
   .pc h3 {
     font-size: 1rem;
@@ -451,6 +474,15 @@ const products = p.plans.map((plan) => {
   }
   .dc tr:last-child td {
     border-bottom: 0;
+  }
+  .dc td:first-child,
+  .dc td:nth-child(2) {
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .dc {
+      min-width: 520px;
+    }
   }
   .coupons {
     display: grid;

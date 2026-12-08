@@ -50,6 +50,7 @@ const { rows, showProvider = false, caption, id } = Astro.props;
               data-tier={provider.tier}
               data-provider={provider.slug}
               data-monthly={monthlyUsd(bp).toFixed(4)}
+              data-soldout={plan.soldOut ? '1' : undefined}
               data-ram={plan.ram}
               data-cpu={plan.cpu}
             >
@@ -60,8 +61,8 @@ const { rows, showProvider = false, caption, id } = Astro.props;
                   </a>
                 )}
                 <span class="pname">{plan.name}</span>
-                <span class="pline muted">{plan.line}</span>
-                <RouteTags routes={plan.routes} promo={plan.promo} />
+                {showProvider && <span class="pline muted">{plan.line}</span>}
+                <RouteTags routes={plan.routes} promo={plan.promo} soldOut={plan.soldOut} />
               </th>
               <td data-label="配置">
                 <span class="spec">
@@ -90,8 +91,8 @@ const { rows, showProvider = false, caption, id } = Astro.props;
                 <span class="permo">折合 {monthlyLabel(plan)}/月</span>
               </td>
               <td class="c-buy">
-                <AffLink href={planLink(provider, plan)} class="btn btn-primary btn-sm" title={`购买 ${provider.short} ${plan.name}`}>
-                  购买
+                <AffLink href={planLink(provider, plan)} class="btn btn-primary btn-sm">
+                  购买<span class="sr-only"> {provider.short} {plan.name}</span>
                 </AffLink>
               </td>
             </tr>
@@ -111,22 +112,22 @@ const { rows, showProvider = false, caption, id } = Astro.props;
     font-size: 0.92rem;
   }
   .w-name {
-    width: 25%;
+    width: 24%;
   }
   .w-spec {
-    width: 15%;
+    width: 14%;
   }
   .w-traffic {
-    width: 15%;
+    width: 14%;
   }
   .w-route {
-    width: 18%;
+    width: 23%;
   }
   .w-price {
     width: 17%;
   }
   .w-buy {
-    width: 10%;
+    width: 8%;
   }
   .plan-table td,
   .plan-table th {
@@ -140,8 +141,6 @@ const { rows, showProvider = false, caption, id } = Astro.props;
     border-bottom: 1px solid var(--border);
   }
   .plan-table thead th {
-    position: sticky;
-    top: 0;
     background: var(--surface-2);
     font-size: 0.8rem;
     font-weight: 600;
@@ -176,7 +175,10 @@ const { rows, showProvider = false, caption, id } = Astro.props;
   .pline {
     display: block;
     font-size: 0.8rem;
-    margin-bottom: 6px;
+  }
+  .pname + :global(.tags),
+  .pline + :global(.tags) {
+    margin-top: 6px;
   }
   .spec {
     display: block;
@@ -222,7 +224,7 @@ const { rows, showProvider = false, caption, id } = Astro.props;
     text-align: right !important;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 899px) {
     .plan-table-wrap {
       border: 0;
       background: transparent;
@@ -252,11 +254,17 @@ const { rows, showProvider = false, caption, id } = Astro.props;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px 14px;
+      gap: 8px 14px;
+    }
+    .plan-table tbody tr:last-child {
+      margin-bottom: 0;
+    }
+    .plan-table tbody tr:last-child > * {
+      border-bottom: 0;
     }
     .plan-table th,
     .plan-table td {
@@ -265,6 +273,7 @@ const { rows, showProvider = false, caption, id } = Astro.props;
     }
     .plan-table .c-name {
       grid-column: 1 / -1;
+      min-width: 0;
     }
     .plan-table td[data-label]::before {
       content: attr(data-label);
@@ -272,15 +281,24 @@ const { rows, showProvider = false, caption, id } = Astro.props;
       font-size: 0.72rem;
       color: var(--muted);
       letter-spacing: 0.04em;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
-    .c-buy {
-      grid-column: 1 / -1;
-      text-align: left !important;
+    .plan-table .c-price {
+      grid-column: 1 / 2;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .plan-table .c-buy {
+      grid-column: 2 / 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
     }
     .c-buy :global(.btn) {
-      width: 100%;
-      padding: 11px;
+      min-width: 96px;
+      padding: 10px 16px;
     }
   }
 </style>

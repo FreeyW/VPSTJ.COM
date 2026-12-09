@@ -64,7 +64,11 @@ const { items, title = '常见问题', id = 'faq' } = Astro.props;
     padding: 0 0 16px;
     color: var(--text-2);
   }
-  .answer :global(p:last-child) {
+  .answer :global(p:last-child),
+  .answer :global(ul:last-child) {
     margin-bottom: 0;
+  }
+  .answer :global(ul) {
+    padding-left: 1.2em;
   }
 </style>

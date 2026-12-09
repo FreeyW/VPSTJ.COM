@@ -16,6 +16,8 @@ import {
   providerFrom,
   ramLabel,
   withVps,
+  fromTitle,
+  usdHint,
 } from '../src/lib/format.ts';
 import type { Provider, RegionSlug, RouteTag } from '../src/data/types.ts';
 
@@ -40,7 +42,7 @@ function providerSection(p: Provider, n: number): string {
     `- **付款方式**：${p.payment.join('、')}`,
   );
   if (p.refund) out.push(`- **退款政策**：${p.refund}`);
-  if (from) out.push(`- **最低价格**：${from.label}/月起`);
+  if (from) out.push(`- **${fromTitle(p)}**：${from.label}/月起${usdHint(bestPrice(from.plan))}`);
   out.push(`- **详细介绍**：[${withVps(p.short).trim()} 套餐详情](${url}/vps/${p.slug}/)`);
   out.push('');
   out.push('| 套餐 | CPU | 内存 | 硬盘 | 流量 | 带宽 | 线路 | 机房 | 价格 | 购买 |');
@@ -60,7 +62,7 @@ function providerSection(p: Provider, n: number): string {
 }
 
 const overview = [
-  '| 商家 | 类型 | 线路 | 机房 | 最低价格 | 支付宝 | 官网 |',
+  '| 商家 | 类型 | 线路 | 机房 | 起价 | 支付宝 | 官网 |',
   '| --- | --- | --- | --- | --- | --- | --- |',
   ...providers.map((p) => {
     const from = providerFrom(p);
@@ -70,13 +72,15 @@ const overview = [
   }),
 ].join('\n');
 
+const overviewNote = '> 起价：CN2 高端商家按大陆优化线路（非促销）套餐计算，普通线路商家按全部在售套餐计算；非美元价格括号内为约合美元。';
+
 const cheapest = [...allPlans].sort(sortByMonthly).slice(0, 8);
 const cheapestTable = [
   '| 商家 | 套餐 | 配置 | 线路 | 价格 | 折合月价 | 购买 |',
   '| --- | --- | --- | --- | --- | --- | --- |',
   ...cheapest.map((plan) => {
     const bp = bestPrice(plan);
-    return `| ${plan.provider.short} | ${esc(plan.name)} | ${plan.cpu}核 / ${ramLabel(plan.ram)} / ${esc(plan.disk)} | ${esc(plan.routes.join('/'))} | ${money(bp)}/${CYCLE_LABEL[bp.cycle]} | ${monthlyLabel(plan)} | [购买](${planLink(plan.provider, plan)}) |`;
+    return `| ${plan.provider.short} | ${esc(plan.name)} | ${plan.cpu}核 / ${ramLabel(plan.ram)} / ${esc(plan.disk)} | ${esc(plan.routes.join('/'))} | ${money(bp)}/${CYCLE_LABEL[bp.cycle]} | ${monthlyLabel(plan)}${usdHint(bp)} | [购买](${planLink(plan.provider, plan)}) |`;
   }),
 ].join('\n');
 
@@ -116,6 +120,8 @@ const readme = `<!-- 本文件由 scripts/generate-readme.ts 根据 src/data 自
 ## VPS 商家一览
 
 ${overview}
+
+${overviewNote}
 
 ## 最便宜的 VPS 套餐
 

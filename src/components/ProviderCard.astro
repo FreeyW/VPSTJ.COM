@@ -28,7 +28,7 @@ const H = headingLevel;
     </div>
     {from && (
       <div class="pc-from">
-        <span class="small muted">低至</span>
+        <span class="small muted">{provider.tier === 'premium' ? '优化线路低至' : '低至'}</span>
         <span class="pc-price"><b>{from.label}</b><span class="small muted">/月</span></span>
       </div>
     )}

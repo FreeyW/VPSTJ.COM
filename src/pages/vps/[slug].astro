@@ -8,7 +8,7 @@ import Faq from '../../components/Faq.astro';
 import AffLink from '../../components/AffLink.astro';
 import { providers, regionsWithPlans, sortByMonthly } from '../../data';
 import type { FaqItem, Plan, Provider, RegionSlug, RouteTag } from '../../data/types';
-import { CYCLE_LABEL, REGION_LABEL, bestPrice, money, monthlyLabel, planLink, providerFrom, ramLabel, routeClass, sp, withVps } from '../../lib/format';
+import { CYCLE_LABEL, REGION_LABEL, bestPrice, money, monthlyLabel, planLink, providerFrom, ramLabel, routeClass, sp, withVps, fromTitle, usdHint } from '../../lib/format';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
 import { SITE } from '../../config';
 
@@ -32,7 +32,7 @@ const title = `${withVps(p.short)}推荐${year}：套餐价格、机房线路${h
 const regionText = regions.length > 4 ? `${regions.slice(0, 4).map((r) => REGION_LABEL[r]).join('、')}等` : regions.map((r) => REGION_LABEL[r]).join('、');
 const premiumRoutes = routes.filter((r) => r !== '普通线路');
 const routeText = premiumRoutes.length ? `${premiumRoutes.slice(0, 4).join(' / ')} 线路` : '普通国际线路';
-const fullDescription = `${p.name} 最新 VPS 套餐汇总（${year}年${month}月）：共 ${p.plans.length} 款套餐，${from ? `低至 ${from.label}/月，` : ''}覆盖${regionText}机房，${routeText}。附配置、价格、付款方式与购买链接。`;
+const fullDescription = `${p.name} 最新 VPS 套餐汇总（${year}年${month}月）：共 ${p.plans.length} 款套餐，${from ? `${p.tier === 'premium' ? '优化线路' : ''}低至 ${from.label}/月，` : ''}覆盖${regionText}机房，${routeText}。附配置、价格、付款方式与购买链接。`;
 const description = fullDescription.length > 150 ? `${fullDescription.slice(0, 149)}…` : fullDescription;
 const keywords = [
   `${p.short}`,
@@ -64,25 +64,27 @@ const buyHint =
     ? '点击“购买”直达官网下单页。'
     : directCount === 0
       ? '点击“购买”进入官网，再在对应分类中选择套餐下单。'
-      : '点击“购买”直达官网下单页（部分套餐进入官网后在对应分类中选择）。';
+      : directCount * 2 < p.plans.length
+        ? '点击“购买”进入官网，再在对应分类中选择套餐下单（少数套餐可直达下单页）。'
+        : '点击“购买”直达官网下单页（部分套餐进入官网后在对应分类中选择）。';
 const autoFaq: FaqItem[] = [
   {
-    q: `${p.short}最便宜的套餐多少钱？`,
+    q: `${S}最便宜的套餐多少钱？`,
     a: cheapest
-      ? `<p>按本站整理的数据，${p.short}目前最便宜的是 <strong>${cheapest.name}</strong>（${cheapest.cpu} 核 / ${ramLabel(cheapest.ram)} / ${cheapest.disk}），${money(bestPrice(cheapest))}/${CYCLE_LABEL[bestPrice(cheapest).cycle]}，折合约 ${monthlyLabel(cheapest)}/月。价格以官网为准。</p>`
+      ? `<p>按本站整理的数据，${S}目前最便宜的是 <strong>${cheapest.name}</strong>：${cheapest.cpu} 核 / ${ramLabel(cheapest.ram)} / ${cheapest.disk}，${cheapest.routeNote ?? cheapest.routes.join(' / ')}，${money(bestPrice(cheapest))}/${CYCLE_LABEL[bestPrice(cheapest).cycle]}，折合约 ${monthlyLabel(cheapest)}/月${usdHint(bestPrice(cheapest))}。${from && from.plan !== cheapest ? `大陆优化线路套餐最低是 <strong>${from.plan.name}</strong>，折合约 ${from.label}/月${usdHint(bestPrice(from.plan))}。` : ''}价格以官网为准。</p>`
       : '<p>请以官网为准。</p>',
   },
   {
-    q: `${p.short}支持支付宝吗？`,
-    a: `<p>${p.short}支持的付款方式：${p.payment.join('、')}。${p.payment.some((x) => x.includes('支付宝')) ? '国内用户可以直接使用支付宝付款。' : ''}</p>`,
+    q: `${S}支持支付宝吗？`,
+    a: `<p>${S}支持的付款方式：${p.payment.join('、')}。${p.payment.some((x) => x.includes('支付宝')) ? '国内用户可以直接使用支付宝付款。' : ''}</p>`,
   },
   {
-    q: `${p.short}有哪些机房和线路？`,
-    a: `<p>${p.datacenters.map((d) => `${d.location}（${d.route}）`).join('；')}。</p>`,
+    q: `${S}有哪些机房和线路？`,
+    a: `<ul>${p.datacenters.map((d) => `<li>${d.location}：${d.route}</li>`).join('')}</ul>`,
   },
 ];
 if (p.refund) {
-  autoFaq.push({ q: `${p.short}可以退款吗？`, a: `<p>${p.refund}</p>` });
+  autoFaq.push({ q: `${S}可以退款吗？`, a: `<p>${p.refund}</p>` });
 }
 const faq = [...(p.faq ?? []), ...autoFaq];
 
@@ -92,7 +94,7 @@ const related = [...others.slice(0, 2), ...otherTier];
 const regionLinks = new Set<RegionSlug>(regionsWithPlans);
 
 const planList = itemList(
-  `${p.short} VPS 套餐`,
+  `${withVps(p.short).trim()} 套餐`,
   p.plans.map((plan) => ({ name: `${p.short} ${plan.name}`, url: `${path}#plan-${plan.id}` })),
 );
 ---
@@ -124,7 +126,7 @@ const planList = itemList(
         <dl class="facts card">
           {from && (
             <div class="from">
-              <dt>最低价格</dt>
+              <dt>{fromTitle(p)}</dt>
               <dd>
                 <b>{from.label}</b>/月起
               </dd>
@@ -256,7 +258,7 @@ const planList = itemList(
             {p.tags.slice(0, 4).map((t) => <li>✓ {t}</li>)}
           </ul>
           <AffLink href={p.aff} class="btn btn-primary">前往官网 ↗</AffLink>
-          {cheapest && <AffLink href={planLink(p, cheapest)} class="btn btn-ghost btn-sm">直达最便宜套餐</AffLink>}
+          {from && (planLink(p, from.plan) !== p.aff ? <AffLink href={planLink(p, from.plan)} class="btn btn-ghost btn-sm">直达起价套餐</AffLink> : <a href={`#plan-${from.plan.id}`} class="btn btn-ghost btn-sm">查看起价套餐</a>)}
         </div>
       </aside>
     </div>

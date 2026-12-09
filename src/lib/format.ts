@@ -57,6 +57,17 @@ export function bestPrice(plan: Plan): Price {
   return [...plan.prices].sort((a, b) => monthlyUsd(a) - monthlyUsd(b))[0];
 }
 
+/** 非美元价格附上约合美元的月价，例如 “（约 $3.00）” */
+export function usdHint(p: Price): string {
+  if (!p.currency || p.currency === 'USD') return '';
+  return `（约 US$${monthlyUsd(p).toFixed(2)}）`;
+}
+
+/** 商家起价的标题：高端商家按优化线路计算 */
+export function fromTitle(provider: Provider): string {
+  return provider.tier === 'premium' ? '优化线路起价' : '最低价格';
+}
+
 export function monthlyLabel(plan: Plan): string {
   const p = bestPrice(plan);
   const sym = CURRENCY_SYMBOL[p.currency ?? 'USD'];
@@ -77,12 +88,23 @@ export function planLink(provider: Provider, plan: Plan): string {
   return provider.aff;
 }
 
-/** 商家最低月均价格 */
+/** 是否为面向大陆优化的线路（普通线路、普通 BGP 不算） */
+export function isOptimized(plan: Plan): boolean {
+  return plan.routes.some((r) => r !== '普通线路' && r !== 'BGP');
+}
+
+/**
+ * 商家起价：缺货套餐不计；高端线路商家只按非促销的优化线路套餐计算，
+ * 避免用普通线路或限量促销款的价格代表整个商家。
+ */
 export function providerFrom(provider: Provider): { plan: Plan; label: string } | undefined {
   const available = provider.plans.filter((p) => !p.soldOut);
-  const sorted = [...(available.length ? available : provider.plans)].sort(
-    (a, b) => monthlyUsd(bestPrice(a)) - monthlyUsd(bestPrice(b)),
-  );
+  let pool = available.length ? available : provider.plans;
+  if (provider.tier === 'premium') {
+    const optimized = pool.filter((p) => !p.promo && isOptimized(p));
+    if (optimized.length) pool = optimized;
+  }
+  const sorted = [...pool].sort((a, b) => monthlyUsd(bestPrice(a)) - monthlyUsd(bestPrice(b)));
   const plan = sorted[0];
   if (!plan) return undefined;
   return { plan, label: monthlyLabel(plan) };

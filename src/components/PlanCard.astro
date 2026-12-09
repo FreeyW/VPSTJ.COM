@@ -1,6 +1,6 @@
 ---
 import type { Plan, Provider } from '../data/types';
-import { CYCLE_LABEL, bestPrice, money, monthlyLabel, planLink, ramLabel, REGION_LABEL } from '../lib/format';
+import { CYCLE_LABEL, bestPrice, money, monthlyLabel, planLink, ramLabel, REGION_LABEL, usdHint } from '../lib/format';
 import RouteTags from './RouteTags.astro';
 import AffLink from './AffLink.astro';
 
@@ -31,7 +31,7 @@ const where = plan.locations.length ? plan.locations.join('、') : plan.regions.
   <footer>
     <div class="price">
       <b>{money(main)}</b><span>/{CYCLE_LABEL[main.cycle]}</span>
-      {(bp !== main || main.cycle !== 'monthly') && <em>最低折合 {monthlyLabel(plan)}/月</em>}
+      {(bp !== main || main.cycle !== 'monthly' || usdHint(bp)) && <em>最低折合 {monthlyLabel(plan)}/月{usdHint(bp)}</em>}
     </div>
     <AffLink href={planLink(provider, plan)} class="btn btn-primary btn-sm" title={`购买 ${provider.short} ${plan.name}`}>立即购买</AffLink>
   </footer>

@@ -54,7 +54,11 @@ export function breadcrumb(items: { name: string; href: string }[]) {
   };
 }
 
-const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '');
+const stripHtml = (s: string) =>
+  s
+    .replace(/<\/li>\s*<li>/g, '；')
+    .replace(/<[^>]+>/g, '')
+    .trim();
 
 export function faqPage(items: FaqItem[]) {
   return {

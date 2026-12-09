@@ -1,6 +1,6 @@
 ---
 import type { Plan, Provider } from '../data/types';
-import { CYCLE_LABEL, bestPrice, monthlyUsd, monthlyLabel, money, planLink, ramLabel, REGION_LABEL } from '../lib/format';
+import { CYCLE_LABEL, bestPrice, monthlyUsd, monthlyLabel, money, planLink, ramLabel, REGION_LABEL, usdHint } from '../lib/format';
 import RouteTags from './RouteTags.astro';
 import AffLink from './AffLink.astro';
 
@@ -88,7 +88,7 @@ const { rows, showProvider = false, caption, id } = Astro.props;
                     </li>
                   ))}
                 </ul>
-                <span class="permo">折合 {monthlyLabel(plan)}/月</span>
+                <span class="permo">折合 {monthlyLabel(plan)}/月{usdHint(bp)}</span>
               </td>
               <td class="c-buy">
                 <AffLink href={planLink(provider, plan)} class="btn btn-primary btn-sm">

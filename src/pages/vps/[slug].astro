@@ -1,0 +1,546 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import Faq from '../../components/Faq.astro';
+import AffLink from '../../components/AffLink.astro';
+import { providers, regionsWithPlans, sortByMonthly } from '../../data';
+import type { FaqItem, Plan, Provider, RegionSlug, RouteTag } from '../../data/types';
+import { CYCLE_LABEL, REGION_LABEL, bestPrice, money, monthlyLabel, planLink, providerFrom, ramLabel, routeClass, sp, withVps, fromTitle, usdHint } from '../../lib/format';
+import { breadcrumb, faqPage, itemList, webPage } from '../../lib/schema';
+import { SITE } from '../../config';
+
+export const getStaticPaths = (() => providers.map((provider) => ({ params: { slug: provider.slug }, props: { provider } }))) satisfies GetStaticPaths;
+
+interface Props {
+  provider: Provider;
+}
+const { provider: p } = Astro.props;
+const path = `/vps/${p.slug}/`;
+const from = providerFrom(p);
+const year = SITE.dataUpdated.slice(0, 4);
+const month = Number(SITE.dataUpdated.slice(5, 7));
+const routes = [...new Set(p.plans.flatMap((x) => x.routes))] as RouteTag[];
+const regions = [...new Set(p.plans.flatMap((x) => x.regions))].filter((r) => r !== 'other') as RegionSlug[];
+const tierLabel = p.tier === 'premium' ? 'CN2 高端线路' : '普通线路 / 高性价比';
+
+const S = sp(p.short);
+const hasCoupons = Boolean(p.coupons?.length);
+const title = `${withVps(p.short)}推荐${year}：套餐价格、机房线路${hasCoupons ? '与优惠码' : ''} - VPSTJ`;
+const regionText = regions.length > 4 ? `${regions.slice(0, 4).map((r) => REGION_LABEL[r]).join('、')}等` : regions.map((r) => REGION_LABEL[r]).join('、');
+const premiumRoutes = routes.filter((r) => r !== '普通线路');
+const routeText = premiumRoutes.length ? `${premiumRoutes.slice(0, 4).join(' / ')} 线路` : '普通国际线路';
+const fullDescription = `${p.name} 最新 VPS 套餐汇总（${year}年${month}月）：共 ${p.plans.length} 款套餐，${from ? `${p.tier === 'premium' ? '优化线路' : ''}低至 ${from.label}/月，` : ''}覆盖${regionText}机房，${routeText}。附配置、价格、付款方式与购买链接。`;
+const description = fullDescription.length > 150 ? `${fullDescription.slice(0, 149)}…` : fullDescription;
+const keywords = [
+  `${p.short}`,
+  withVps(p.short).trim(),
+  `${S}套餐`,
+  `${S}官网`,
+  ...(hasCoupons ? [`${S}优惠码`] : []),
+  ...premiumRoutes.map((r) => `${p.short} ${r}`),
+].join(',');
+
+const crumbs = [
+  { name: '首页', href: '/' },
+  { name: p.tier === 'premium' ? 'CN2 GIA VPS' : '便宜VPS', href: p.tier === 'premium' ? '/cn2-gia/' : '/cheap/' },
+  { name: p.short, href: path },
+];
+
+// 按产品线分组
+const groups = new Map<string, Plan[]>();
+for (const plan of p.plans) {
+  const list = groups.get(plan.line) ?? [];
+  list.push(plan);
+  groups.set(plan.line, list);
+}
+
+const cheapest = [...p.plans].sort(sortByMonthly)[0];
+const directCount = p.plans.filter((x) => x.url || (x.pid && p.affPid)).length;
+const buyHint =
+  directCount === p.plans.length
+    ? '点击“购买”直达官网下单页。'
+    : directCount === 0
+      ? '点击“购买”进入官网，再在对应分类中选择套餐下单。'
+      : directCount * 2 < p.plans.length
+        ? '点击“购买”进入官网，再在对应分类中选择套餐下单（少数套餐可直达下单页）。'
+        : '点击“购买”直达官网下单页（部分套餐进入官网后在对应分类中选择）。';
+const autoFaq: FaqItem[] = [
+  {
+    q: `${S}最便宜的套餐多少钱？`,
+    a: cheapest
+      ? `<p>按本站整理的数据，${S}目前最便宜的是 <strong>${cheapest.name}</strong>：${cheapest.cpu} 核 / ${ramLabel(cheapest.ram)} / ${cheapest.disk}，${cheapest.routeNote ?? cheapest.routes.join(' / ')}，${money(bestPrice(cheapest))}/${CYCLE_LABEL[bestPrice(cheapest).cycle]}，折合约 ${monthlyLabel(cheapest)}/月${usdHint(bestPrice(cheapest))}。${from && from.plan !== cheapest ? `大陆优化线路套餐最低是 <strong>${from.plan.name}</strong>，折合约 ${from.label}/月${usdHint(bestPrice(from.plan))}。` : ''}价格以官网为准。</p>`
+      : '<p>请以官网为准。</p>',
+  },
+  {
+    q: `${S}支持支付宝吗？`,
+    a: `<p>${S}支持的付款方式：${p.payment.join('、')}。${p.payment.some((x) => x.includes('支付宝')) ? '国内用户可以直接使用支付宝付款。' : ''}</p>`,
+  },
+  {
+    q: `${S}有哪些机房和线路？`,
+    a: `<ul>${p.datacenters.map((d) => `<li>${d.location}：${d.route}</li>`).join('')}</ul>`,
+  },
+];
+if (p.refund) {
+  autoFaq.push({ q: `${S}可以退款吗？`, a: `<p>${p.refund}</p>` });
+}
+const faq = [...(p.faq ?? []), ...autoFaq];
+
+const others = providers.filter((x) => x.slug !== p.slug && x.tier === p.tier);
+const otherTier = providers.filter((x) => x.tier !== p.tier).slice(0, 1);
+const related = [...others.slice(0, 2), ...otherTier];
+const regionLinks = new Set<RegionSlug>(regionsWithPlans);
+
+const planList = itemList(
+  `${withVps(p.short).trim()} 套餐`,
+  p.plans.map((plan) => ({ name: `${p.short} ${plan.name}`, url: `${path}#plan-${plan.id}` })),
+);
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  keywords={keywords}
+  jsonLd={[webPage({ path, name: title, description }), breadcrumb(crumbs), planList, faqPage(faq)]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">{tierLabel}</p>
+          <h1>{/VPS$/i.test(p.name) ? p.name : `${p.name} VPS`} 套餐推荐</h1>
+          <p class="lead">{p.summary}</p>
+          <div class="tags hero-tags">
+            {routes.map((r) => <span class={`tag ${routeClass(r)}`}>{r}</span>)}
+            {p.tags.filter((t) => !routes.includes(t as RouteTag)).map((t) => <span class="tag">{t}</span>)}
+          </div>
+          <div class="hero-cta">
+            <AffLink href={p.aff} class="btn btn-primary">访问 {p.short} 官网 ↗</AffLink>
+            <a href="#plans" class="btn btn-ghost">查看 {p.plans.length} 款套餐</a>
+          </div>
+        </div>
+        <dl class="facts card">
+          {from && (
+            <div class="from">
+              <dt>{fromTitle(p)}</dt>
+              <dd>
+                <b>{from.label}</b>/月起
+              </dd>
+            </div>
+          )}
+          {p.company && (<div><dt>公司</dt><dd>{p.company}</dd></div>)}
+          {p.founded && (<div><dt>成立</dt><dd>{p.founded}</dd></div>)}
+          {p.virtualization && (<div><dt>虚拟化</dt><dd>{p.virtualization}</dd></div>)}
+          <div>
+            <dt>机房</dt>
+            <dd class="region-links">{regions.map((r, i) => <>{i > 0 && '、'}{regionLinks.has(r) ? <a href={`/region/${r}/`}>{REGION_LABEL[r]}</a> : REGION_LABEL[r]}</>)}</dd>
+          </div>
+          <div><dt>付款</dt><dd>{p.payment.join('、')}</dd></div>
+          <div><dt>适合</dt><dd>{p.bestFor}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="subnav" aria-label="页面目录">
+      <a href="#plans">套餐价格</a>
+      <a href="#intro">商家介绍</a>
+      <a href="#proscons">优缺点</a>
+      <a href="#datacenters">机房线路</a>
+      <a href="#payment">付款退款</a>
+      {p.coupons && p.coupons.length > 0 && <a href="#coupons">优惠码</a>}
+      <a href="#faq">常见问题</a>
+    </nav>
+
+    <section id="plans" class="section-tight">
+      <div class="section-head">
+        <div>
+          <h2>{S}套餐与价格</h2>
+          <p>共 {p.plans.length} 款套餐，{buyHint}价格整理于 {SITE.dataUpdated}，以官网为准。线路怎么选见<a href="/guide/">选购指南</a>。</p>
+        </div>
+      </div>
+      {
+        [...groups.entries()].map(([line, plans]) => (
+          <div class="group">
+            <h3 class="group-title">{line}</h3>
+            <PlanTable rows={plans.map((plan) => ({ plan, provider: p }))} caption={`${p.short} ${line} 套餐`} />
+            {plans.some((x) => x.note) && (
+              <ul class="notes small muted">
+                {plans.filter((x) => x.note).map((x) => <li><b>{x.name}</b>：{x.note}</li>)}
+              </ul>
+            )}
+          </div>
+        ))
+      }
+    </section>
+
+    <div class="two-col">
+      <div>
+        <section id="intro" class="section-tight prose">
+          <h2>{S}商家介绍</h2>
+          {p.intro.map((para) => <p set:html={para} />)}
+          {p.perks && p.perks.length > 0 && (
+            <>
+              <h3>特色服务</h3>
+              <ul>{p.perks.map((x) => <li>{x}</li>)}</ul>
+            </>
+          )}
+        </section>
+
+        <section id="proscons" class="section-tight">
+          <h2>{S}优缺点</h2>
+          <div class="pc">
+            <div class="card pros">
+              <h3>优点</h3>
+              <ul>{p.pros.map((x) => <li>{x}</li>)}</ul>
+            </div>
+            <div class="card cons">
+              <h3>不足</h3>
+              <ul>{p.cons.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="datacenters" class="section-tight">
+          <h2>{S}机房与线路</h2>
+          <div class="table-wrap">
+            <table class="dc">
+              <thead><tr><th>机房</th><th>线路</th><th>说明</th></tr></thead>
+              <tbody>
+                {p.datacenters.map((d) => (
+                  <tr><td>{d.location}</td><td>{d.route}</td><td class="muted">{d.note ?? '—'}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="payment" class="section-tight prose">
+          <h2>付款方式与退款政策</h2>
+          <p><strong>付款方式：</strong>{p.payment.join('、')}。</p>
+          {p.refund && <p><strong>退款政策：</strong>{p.refund}</p>}
+        </section>
+
+        {
+          p.coupons && p.coupons.length > 0 && (
+            <section id="coupons" class="section-tight">
+              <h2>{S}优惠码</h2>
+              <div class="coupons">
+                {p.coupons.map((c) => (
+                  <div class="coupon card">
+                    <code>{c.code}</code>
+                    <span class="muted small">{c.desc}</span>
+                    <button type="button" class="btn btn-ghost btn-sm copy" data-code={c.code} aria-label={`复制优惠码 ${c.code}`}>复制</button>
+                  </div>
+                ))}
+              </div>
+              <p class="small muted">优惠码可能随时失效，以结账页面实际折扣为准。</p>
+              <p class="sr-only" id="copy-status" aria-live="polite"></p>
+            </section>
+          )
+        }
+
+        <section class="section-tight">
+          <Faq items={faq} />
+        </section>
+      </div>
+
+      <aside class="side">
+        <div class="card buybox">
+          <p class="bb-title">{p.short}</p>
+          {from && <p class="bb-price"><b>{from.label}</b>/月起</p>}
+          <ul class="small">
+            {p.tags.slice(0, 4).map((t) => <li>✓ {t}</li>)}
+          </ul>
+          <AffLink href={p.aff} class="btn btn-primary">前往官网 ↗</AffLink>
+          {from && (planLink(p, from.plan) !== p.aff ? <AffLink href={planLink(p, from.plan)} class="btn btn-ghost btn-sm">直达起价套餐</AffLink> : <a href={`#plan-${from.plan.id}`} class="btn btn-ghost btn-sm">查看起价套餐</a>)}
+        </div>
+      </aside>
+    </div>
+
+    <section class="section-tight">
+      <div class="section-head">
+        <h2>同类商家推荐</h2>
+        <a href={p.tier === 'premium' ? '/cn2-gia/' : '/cheap/'}>查看全部 →</a>
+      </div>
+      <div class="grid grid-3">
+        {related.map((x) => <ProviderCard provider={x} />)}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const status = document.getElementById('copy-status');
+  const fallbackCopy = (text: string) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  };
+  document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((btn) => {
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.code ?? '';
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(code);
+        ok = true;
+      } catch {
+        ok = fallbackCopy(code);
+      }
+      btn.textContent = ok ? '已复制' : '复制失败';
+      if (status) status.textContent = ok ? `已复制优惠码 ${code}` : `复制失败，请手动复制 ${code}`;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => (btn.textContent = '复制'), 2000);
+    });
+  });
+</script>
+
+<style>
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+    align-items: start;
+  }
+  .hero-tags {
+    margin: 16px 0 20px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .facts {
+    margin: 0;
+    padding: 18px 20px;
+    display: grid;
+    gap: 10px;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 6em minmax(0, 1fr);
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    color: var(--text);
+  }
+  .region-links a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .facts .from {
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .facts .from b {
+    font-size: 1.5rem;
+    color: var(--brand);
+  }
+  .subnav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .subnav a {
+    flex: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.88rem;
+  }
+  .subnav a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    text-decoration: none;
+  }
+  .group + .group {
+    margin-top: 28px;
+  }
+  .group-title {
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .group-title::before {
+    content: '';
+    width: 4px;
+    height: 1.1em;
+    border-radius: 2px;
+    background: var(--brand);
+  }
+  .notes {
+    margin: 10px 0 0;
+    padding-left: 1.2em;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 40px;
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: 84px;
+    padding-top: 36px;
+  }
+  .buybox {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .buybox ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: var(--text-2);
+  }
+  .bb-title {
+    font-weight: 700;
+    margin: 0;
+  }
+  .bb-price {
+    margin: 0;
+    color: var(--muted);
+  }
+  .bb-price b {
+    font-size: 1.6rem;
+    color: var(--brand);
+  }
+  .pc {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .pc .card {
+    padding: 18px 20px;
+  }
+  .two-col .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .two-col .section-tight {
+    padding-block: 28px;
+  }
+  .pc h3 {
+    font-size: 1rem;
+  }
+  .pc ul {
+    margin: 0;
+    padding-left: 1.1em;
+    color: var(--text-2);
+  }
+  .pros h3 {
+    color: var(--green);
+  }
+  .cons h3 {
+    color: var(--red);
+  }
+  .dc {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .dc th,
+  .dc td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .dc th {
+    background: var(--surface-2);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .dc tr:last-child td {
+    border-bottom: 0;
+  }
+  .dc td:first-child,
+  .dc td:nth-child(2) {
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .dc {
+      min-width: 520px;
+    }
+  }
+  .coupons {
+    display: grid;
+    gap: 10px;
+  }
+  .coupon {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+  }
+  .coupon code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px dashed var(--brand);
+    border-radius: 6px;
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .coupon span {
+    flex: 1;
+  }
+  @media (max-width: 960px) {
+    .hero-grid,
+    .two-col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      position: static;
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .pc {
+      grid-template-columns: 1fr;
+    }
+    .coupon {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .coupon span {
+      flex-basis: 100%;
+      order: 3;
+    }
+    .coupon .copy {
+      margin-left: auto;
+    }
+  }
+</style>

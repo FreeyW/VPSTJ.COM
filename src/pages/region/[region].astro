@@ -1,0 +1,119 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import { allPlans, providers, regionsWithPlans, sortByMonthly } from '../../data';
+import type { RegionSlug } from '../../data/types';
+import { REGION_LABEL, sp } from '../../lib/format';
+import { breadcrumb, webPage } from '../../lib/schema';
+import { SITE } from '../../config';
+
+export const getStaticPaths = (() => regionsWithPlans.map((region) => ({ params: { region }, props: { region } }))) satisfies GetStaticPaths;
+
+interface Props {
+  region: RegionSlug;
+}
+const { region } = Astro.props;
+const name = REGION_LABEL[region];
+const path = `/region/${region}/`;
+const year = SITE.dataUpdated.slice(0, 4);
+
+const INTRO: Partial<Record<RegionSlug, string>> = {
+  'hong-kong':
+    '香港 VPS 离大陆最近，三网延迟通常只有 30–60 ms，是建站、远程办公等对延迟敏感业务的首选。香港国际带宽昂贵，套餐价格偏高、流量偏少，建议选择 CN2 GIA、CMIN2 或三网优化线路。',
+  japan:
+    '日本 VPS 延迟仅次于香港（约 60–100 ms），网络质量和稳定性都很好。东京、大阪机房常见 CN2 GIA、软银、IIJ 等线路，适合建站和面向亚太的业务。',
+  usa: '美国 VPS（尤其是洛杉矶、圣何塞等西海岸机房）价格最低、带宽最大、流量最多。普通线路适合预算有限的用户，CN2 GIA / 9929 优化线路则能兼顾速度和价格。',
+  singapore: '新加坡 VPS 适合面向东南亚的业务，到大陆延迟中等，部分商家提供 CN2 或 CMI 优化线路。',
+  taiwan: '台湾 VPS 到大陆延迟较低，原生 IP 在部分场景下有优势，带宽成本较高。',
+  korea: '韩国 VPS 离大陆近，延迟较低，适合面向东亚的业务。',
+  europe: '欧洲 VPS 适合面向欧洲用户的业务，到大陆延迟较高，通常价格较低、流量较大。',
+  canada: '加拿大 VPS 价格适中，适合面向北美的业务。',
+  dubai: '迪拜 VPS 适合面向中东地区的业务，部分商家提供优化回国线路。',
+};
+
+const rows = allPlans
+  .filter((p) => p.regions.includes(region))
+  .sort(sortByMonthly)
+  .map((plan) => ({ plan, provider: plan.provider }));
+const provs = providers.filter((p) => p.plans.some((x) => x.regions.includes(region)));
+
+const hasGia = rows.some((r) => r.plan.routes.includes('CN2 GIA'));
+const provNames = provs.map((p) => p.short);
+const provText = provNames.length > 4 ? `${provNames.slice(0, 4).join('、')} 等 ${provNames.length} 家商家` : provNames.join('、');
+const title = `${name}VPS推荐${year}：${hasGia ? 'CN2 GIA与' : ''}高性价比套餐对比 - VPSTJ`;
+const description = `${year} 年${name} VPS 推荐：汇总${/^[A-Za-z]/.test(provText) ? ' ' : ''}${sp(provText)}共 ${rows.length} 款${name}机房 VPS 套餐，对比线路、配置与价格，附官网购买链接。`;
+const crumbs = [
+  { name: '首页', href: '/' },
+  { name: `${name}VPS`, href: path },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  keywords={`${name}VPS,${name}VPS推荐,${hasGia ? `${name}CN2 GIA,` : ''}${name}服务器,便宜${name}VPS`}
+  jsonLd={[webPage({ path, name: title, description, type: 'CollectionPage' }), breadcrumb(crumbs)]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <h1>{name} VPS 推荐（{year}）</h1>
+      <p class="lead">{INTRO[region] ?? `${name}机房 VPS 套餐汇总。`}</p>
+      <nav class="rnav" aria-label="其他地区">
+        {regionsWithPlans.map((r) => (
+          <a href={`/region/${r}/`} aria-current={r === region ? 'page' : undefined}>{REGION_LABEL[r]}</a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="section-tight">
+      <div class="section-head">
+        <div>
+          <h2>{name} VPS 套餐价格对比</h2>
+          <p>共 {rows.length} 款套餐，按折合月价从低到高排序</p>
+        </div>
+      </div>
+      <PlanTable rows={rows} showProvider caption={`${name} VPS 套餐`} />
+    </section>
+
+    <section class="section-tight">
+      <h2>提供{name}机房的商家</h2>
+      <div class="grid grid-3">
+        {provs.map((p) => <ProviderCard provider={p} />)}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .rnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .rnav a {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 0.88rem;
+  }
+  .rnav a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    text-decoration: none;
+  }
+  .rnav a[aria-current='page'] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import type { Plan, Provider } from '../data/types';
+import { CYCLE_LABEL, bestPrice, money, monthlyLabel, planLink, ramLabel, REGION_LABEL, usdHint } from '../lib/format';
+import RouteTags from './RouteTags.astro';
+import AffLink from './AffLink.astro';
+
+export interface Props {
+  plan: Plan;
+  provider: Provider;
+}
+const { plan, provider } = Astro.props;
+const main = plan.prices[0];
+const bp = bestPrice(plan);
+const where = plan.locations.length ? plan.locations.join('、') : plan.regions.map((r) => REGION_LABEL[r]).join('、');
+---
+
+<article class="card plan-card">
+  <header>
+    <a class="prov" href={`/vps/${provider.slug}/#plan-${plan.id}`}>{provider.short}</a>
+    <h3><span class="sr-only">{provider.short} </span>{plan.name}</h3>
+    <RouteTags routes={plan.routes} promo={plan.promo} soldOut={plan.soldOut} />
+  </header>
+  <ul class="specs">
+    <li><span>CPU</span><b>{plan.cpu} 核</b></li>
+    <li><span>内存</span><b>{ramLabel(plan.ram)}</b></li>
+    <li><span>硬盘</span><b>{plan.disk}</b></li>
+    <li><span>流量</span><b>{plan.traffic}</b></li>
+    <li><span>带宽</span><b>{plan.bandwidth}</b></li>
+    <li><span>机房</span><b>{where}</b></li>
+  </ul>
+  <footer>
+    <div class="price">
+      <b>{money(main)}</b><span>/{CYCLE_LABEL[main.cycle]}</span>
+      {(bp !== main || main.cycle !== 'monthly' || usdHint(bp)) && <em>最低折合 {monthlyLabel(plan)}/月{usdHint(bp)}</em>}
+    </div>
+    <AffLink href={planLink(provider, plan)} class="btn btn-primary btn-sm" title={`购买 ${provider.short} ${plan.name}`}>立即购买</AffLink>
+  </footer>
+</article>
+
+<style>
+  .plan-card {
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .plan-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .prov {
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  h3 {
+    font-size: 1.05rem;
+    margin: 2px 0 8px;
+  }
+  .specs {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    font-size: 0.85rem;
+  }
+  .specs li {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .specs span {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .specs b {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  footer {
+    margin-top: auto;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .price b {
+    font-size: 1.35rem;
+    color: var(--brand);
+  }
+  .price span {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .price em {
+    display: block;
+    font-style: normal;
+    font-size: 0.75rem;
+    color: var(--green);
+  }
+</style>

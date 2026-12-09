@@ -1,0 +1,142 @@
+---
+import type { Provider } from '../data/types';
+import { providerFrom, routeClass, REGION_LABEL } from '../lib/format';
+import AffLink from './AffLink.astro';
+import type { RouteTag, RegionSlug } from '../data/types';
+
+export interface Props {
+  provider: Provider;
+  rank?: number;
+  headingLevel?: 'h2' | 'h3';
+}
+const { provider, rank, headingLevel = 'h3' } = Astro.props;
+const from = providerFrom(provider);
+const routes = [...new Set(provider.plans.flatMap((p) => p.routes))] as RouteTag[];
+const regions = [...new Set(provider.plans.flatMap((p) => p.regions))].filter((r) => r !== 'other') as RegionSlug[];
+const H = headingLevel;
+---
+
+<article class="card pcard">
+  <header class="pc-head">
+    {rank !== undefined && <span class="rank" aria-hidden="true">{rank}</span>}
+    <div class="pc-title">
+      <H class="pc-name">
+        {rank !== undefined && <span class="sr-only">第 {rank} 名：</span>}
+        <a href={`/vps/${provider.slug}/`}>{provider.name}</a>
+      </H>
+      <p class="pc-best muted small">{provider.bestFor}</p>
+    </div>
+    {from && (
+      <div class="pc-from">
+        <span class="small muted">{provider.tier === 'premium' ? '优化线路低至' : '低至'}</span>
+        <span class="pc-price"><b>{from.label}</b><span class="small muted">/月</span></span>
+      </div>
+    )}
+  </header>
+  <p class="pc-summary">{provider.summary}</p>
+  <div class="tags">
+    {routes.map((r) => <span class={`tag ${routeClass(r)}`}>{r}</span>)}
+  </div>
+  <dl class="pc-facts">
+    <div><dt>机房</dt><dd>{regions.map((r) => REGION_LABEL[r]).join(' · ') || '—'}</dd></div>
+    <div><dt>套餐</dt><dd>{provider.plans.length} 款</dd></div>
+    <div><dt>付款</dt><dd>{provider.payment.slice(0, 3).join(' / ')}</dd></div>
+  </dl>
+  <div class="pc-cta">
+    <a class="btn btn-ghost btn-sm" href={`/vps/${provider.slug}/`}>套餐详情<span class="sr-only">：{provider.short}</span></a>
+    <AffLink href={provider.aff} class="btn btn-primary btn-sm" title={`访问 ${provider.short} 官网`}>访问官网 ↗</AffLink>
+  </div>
+</article>
+
+<style>
+  .pcard {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .pcard:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .pc-head {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .rank {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .pc-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .pc-name {
+    font-size: 1.12rem;
+    margin: 0;
+  }
+  .pc-name a {
+    color: var(--text);
+  }
+  .pc-name a:hover {
+    color: var(--brand);
+  }
+  .pc-best {
+    margin: 2px 0 0;
+  }
+  .pc-from {
+    text-align: right;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .pc-from > span {
+    display: block;
+  }
+  .pc-from b {
+    font-size: 1.3rem;
+    color: var(--brand);
+  }
+  .pc-summary {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+  .pc-facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 12px 0 0;
+    border-top: 1px dashed var(--border);
+  }
+  .pc-facts dt {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .pc-facts dd {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .pc-cta {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .pc-cta :global(.btn) {
+    flex: 1;
+  }
+</style>

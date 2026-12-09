@@ -1,0 +1,17 @@
+---
+import type { RouteTag } from '../data/types';
+import { routeClass } from '../lib/format';
+
+export interface Props {
+  routes: RouteTag[];
+  promo?: boolean;
+  soldOut?: boolean;
+}
+const { routes, promo = false, soldOut = false } = Astro.props;
+---
+
+<span class="tags">
+  {soldOut && <span class="tag tag-out" title="该套餐目前常年缺货，需蹲补货">缺货</span>}
+  {promo && !soldOut && <span class="tag tag-promo">限量</span>}
+  {routes.map((r) => <span class={`tag ${routeClass(r)}`}>{r}</span>)}
+</span>

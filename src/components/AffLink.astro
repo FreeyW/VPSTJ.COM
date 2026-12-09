@@ -1,0 +1,12 @@
+---
+/** 推广链接：统一加 rel="sponsored nofollow noopener" 并新窗口打开 */
+export interface Props {
+  href: string;
+  class?: string;
+  title?: string;
+  'data-provider'?: string;
+}
+const { href, class: cls, title, ...rest } = Astro.props;
+---
+
+<a href={href} class={cls} title={title} rel="sponsored nofollow noopener" target="_blank" {...rest}><slot /></a>

@@ -1,0 +1,65 @@
+---
+import { SITE } from '../config';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** 站内路径，例如 /vps/dmit/ */
+  path: string;
+  type?: 'website' | 'article';
+  image?: string;
+  noindex?: boolean;
+  keywords?: string;
+  modified?: string;
+  published?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  type = 'website',
+  image = '/og.png',
+  noindex = false,
+  keywords = SITE.keywords,
+  modified = SITE.dataUpdated,
+  published = SITE.launched,
+} = Astro.props;
+
+const canonical = new URL(path, SITE.url).href;
+const imageUrl = new URL(image, SITE.url).href;
+const v = SITE.verification;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={keywords} />
+{!noindex && <link rel="canonical" href={canonical} />}
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+<meta name="author" content="VPSTJ.COM" />
+<meta name="applicable-device" content="pc,mobile" />
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{!noindex && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title} />
+{type === 'article' && <meta property="article:published_time" content={published} />}
+{type === 'article' && <meta property="article:modified_time" content={modified} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+{v.google && <meta name="google-site-verification" content={v.google} />}
+{v.bing && <meta name="msvalidate.01" content={v.bing} />}
+{v.baidu && <meta name="baidu-site-verification" content={v.baidu} />}
+{v.so360 && <meta name="360-site-verification" content={v.so360} />}
+{v.sogou && <meta name="sogou_site_verification" content={v.sogou} />}

@@ -1,0 +1,28 @@
+{
+  "name": "vpstj",
+  "version": "1.0.0",
+  "description": "VPSTJ.COM VPS推荐 - CN2 GIA 高端 VPS 与高性价比 VPS 套餐推荐、对比与优惠",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy",
+    "readme": "node scripts/generate-readme.ts"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.172.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { breadcrumb, webPage } from '../../lib/schema';
+import { SITE } from '../../config';
+
+const path = '/about/';
+const title = '关于本站与免责声明 - VPSTJ';
+const description = '关于 VPSTJ.COM（VPS推荐）：网站定位、数据来源与更新方式、推广链接（AFF）说明及免责声明。';
+const crumbs = [
+  { name: '首页', href: '/' },
+  { name: '关于本站', href: path },
+];
+---
+
+<Base title={title} description={description} path={path} jsonLd={[webPage({ path, name: title, description, type: 'AboutPage' }), breadcrumb(crumbs)]}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <h1>关于 VPSTJ.COM</h1>
+      <p class="lead">VPSTJ = VPS 推荐。我们专注整理 CN2 GIA 高端线路 VPS 与高性价比 VPS 的套餐信息，帮你更快做出选择。</p>
+    </div>
+  </section>
+  <div class="container section-tight">
+    <article class="prose">
+      <h2>网站定位</h2>
+      <p>
+        VPS 商家众多、套餐变化频繁，线路名词（CN2 GIA、CMIN2、9929……）也让新手望而却步。本站只收录我们长期关注、口碑较好的商家，把它们的套餐、机房、线路、付款方式和退款政策整理成统一格式，方便横向对比。
+      </p>
+      <h2>数据来源与更新</h2>
+      <p>
+        套餐数据整理自各商家官网及公开的套餐信息，当前数据整理日期为 <strong>{SITE.dataUpdated}</strong>。VPS 商家经常调整价格、上下架限量套餐，<strong>一切以商家官网实际显示为准</strong>。如发现信息过时，欢迎到
+        <a href={SITE.github} target="_blank" rel="noopener">GitHub</a> 提交 Issue 或 Pull Request。
+      </p>
+      <h2>推广链接（AFF）说明</h2>
+      <p>
+        本站的“购买”“访问官网”等按钮包含商家的推广（affiliate）参数。通过这些链接购买<strong>不会让你多付一分钱</strong>，但本站可能获得商家支付的佣金，用于支付服务器、域名和维护成本。佣金不影响我们对商家优缺点的客观描述。
+      </p>
+      <h2>免责声明</h2>
+      <ul>
+        <li>本站为信息整理网站，不销售任何 VPS 产品，购买、售后、退款等事宜请直接联系对应商家。</li>
+        <li>本站信息仅供参考，不构成任何购买建议，因使用本站信息造成的任何损失本站不承担责任。</li>
+        <li>请在遵守中国及服务器所在地法律法规的前提下使用 VPS，本站不提供、不鼓励任何违法用途。</li>
+        <li>文中提及的商标和品牌归各自所有者所有。</li>
+      </ul>
+      <h2>开源</h2>
+      <p>
+        本站源码在 <a href={SITE.github} target="_blank" rel="noopener">GitHub</a> 开源，使用 Astro + TypeScript 构建为纯静态站点，部署在 Cloudflare Workers 上。
+      </p>
+    </article>
+  </div>
+</Base>
